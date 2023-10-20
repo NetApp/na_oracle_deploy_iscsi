@@ -1,0 +1,25 @@
+#############################################
+### Linux default configuration variables ###
+#############################################
+
+# Set DB version specific OL rpm: [ oracle-database-server-12cR2-preinstall | oracle-database-preinstall-19c ]
+preinstall_rpm: oracle-database-preinstall-19c
+
+# Oracle binary installed in mount point /u01
+# Oracle storage based on storage type: FS  [ oracle_base: /u01/app/oracle, data: /u02/oradata, logs: /u03/orareco ]; 
+# Oracle storage based on storage type: ASM [ oracle_base: /u01/app/oracle, data: dg +DATA,         logs: dg +LOGS ]; 
+mount_point_biny: /u01
+oracle_root: /u01/app
+oracle_base: /u01/app/oracle
+oracle_invt: /u01/app/oraInventory
+oracle_data: +DATA
+oracle_reco: +LOGS
+
+oracle_user: oracle
+oracle_install_group: oinstall
+
+iscsi_replacement_timeout: 5
+iqns: []
+
+# AWS NetApp vendor ID
+vendor_id: 3600a0980 

@@ -1,0 +1,11 @@
+defaults {
+        find_multipaths yes
+        user_friendly_names no
+}
+
+blacklist {
+ 	devnode "^(ram|raw|loop|fd|md|dm-|sr|scd|st)[0-9]*"
+ 	devnode "^hd[a-z]"
+ 	devnode "^cciss.*"
+}
+

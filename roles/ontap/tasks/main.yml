@@ -1,0 +1,47 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# Connect to FSx and retrieve svm and iscsi data lifs for client access 
+# Provision DB volumes to be allocated to DB server
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Gather FSx config information
+      include_tasks: gather_info.yml
+      tags:
+        - gather_fsx_info
+        - create_vols
+        - create_luns
+        - create_vols_luns
+        - storage_config
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Provision DB volumes to be allocated to DB server
+# Create volumes and luns in FSx svm
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Create a volume on FSx svm
+      include_tasks: vol_lun_config.yml
+      tags:
+        - create_vols
+        - create_luns
+        - create_vols_luns
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Provision DB volumes to be allocated to DB server
+# Create and map DB server igroup to DB volume
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Create DB server igroup
+      include_tasks: igroup_config.yml
+      tags:
+        - create_igroup
+        - map_igroup
+        - config_igroup
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Gather luns layout infor for DB
+# Delegate luns IDs to DB host for iscsi configuration
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Gather FSx luns info 
+      include_tasks: gather_lun_info.yml
+      tags:
+        - gather_lun_info
+        - storage_config
+        - ora_data_lun_init

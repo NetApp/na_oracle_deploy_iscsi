@@ -1,0 +1,82 @@
+---
+# Install additional required software
+- block:
+    - name: Install OpenJDK 1.8
+      yum:
+        name: '{{ java_version }}'
+        state: present
+      become: true
+      tags:
+        - install_jdk-1.8
+ 
+    - name: Install iSCSI utils
+      ansible.builtin.dnf:
+        name:
+          - iscsi-initiator-utils
+          - sg3_utils
+        state: latest
+      become: true
+      tags:
+        - install_iscsi_utils
+
+    - name: Update iSCSI replacement timeout parameter
+      ansible.builtin.lineinfile:
+        path: '/etc/iscsi/iscsid.conf'
+        state: present
+        regexp: '^node.session.timeo.replacement_timeout'
+        line: "node.session.timeo.replacement_timeout = {{ iscsi_replacement_timeout }}"
+      become: true
+      tags:
+        - update_iscsi_timeout
+
+    - name: Start and enable iscsid service
+      ansible.builtin.service:
+        name: 'iscsid'
+        enabled: true
+        state: 'started'
+      become: true
+      tags:
+        - start_iscsi
+
+    - name: Install device-mapper-multipath
+      yum:
+        name: device-mapper-multipath
+        state: present
+      become: true
+      tags:
+        - iscsi_multipath
+
+    - name: Confgure iscsi multipath setting
+      template:
+        src: 'multipath.alua'
+        dest: '/etc/multipath.conf'
+      become: true
+      tags:
+        - iscsi_multipath
+
+    - name: Start and enable multipathd service
+      service:
+        name: 'multipathd'
+        enabled: true
+        state: 'started'
+      become: true
+      tags:
+        - iscsi_multipath
+
+    - name: Copy NetApp Linux host utility file to DB servers
+      ansible.builtin.copy:
+        src: "netapp_linux_unified_host_utilities-7-1.x86_64.rpm"
+        dest: "/tmp"
+      tags:
+        - install_netapp_utl
+
+    - name: Install NetApp Linux host utility
+      yum: 
+        name: "/tmp/netapp_linux_unified_host_utilities-7-1.x86_64.rpm"
+        state: present
+        disable_gpg_check: true
+      become: true
+      tags:
+        - install_netapp_utl
+  tags:
+    - inst_pkgs

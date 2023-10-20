@@ -1,0 +1,28 @@
+---
+- block:
+    - name: Remove FlexVols for DB server with iscsi
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name }}'
+        aggregate_name: '{{ aggr_name }}'
+        name: '{{ item.vol_name }}'
+        size: '{{ item.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        https: true
+        validate_certs: false
+        volume_security_style: '{{ security_style }}'
+        snapshot_policy: '{{ snapshot_policy }}'
+        snapshot_auto_delete:
+          state: "on"
+          delete_order: '{{ snapshot_delete }}'
+        tiering_policy: '{{ tiering_policy }}'
+        use_rest: auto
+      with_items:
+        - '{{ fsx_vols_iscsi }}'
+      tags:
+        - delete_vols

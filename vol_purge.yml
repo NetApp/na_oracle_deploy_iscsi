@@ -1,0 +1,33 @@
+---
+# Delete database volumes to purge fsx file system
+- name: Delete all database volumes
+  collections:
+    - netapp.ontap
+  connection: local
+  hosts: ontap
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml
+  tasks:
+    - name: Call gather_infor tasks block
+      include_role:
+        name: ontap
+        tasks_from: gather_info.yml
+  tags:
+    - vol_delete
+
+- name: Delete all database volumes
+  collections:
+    - netapp.ontap
+  connection: local
+  hosts: ontap
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml
+  tasks:
+    - name: Call delete DB volumes tasks block
+      include_role:
+        name: ontap 
+        tasks_from: vol_delete.yml
+  tags:
+    - vol_delete

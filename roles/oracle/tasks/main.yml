@@ -1,0 +1,85 @@
+---
+- block:
+# ----------------------------------------------------------------------------------------------------------------------
+# Import and configure FSx storage in EC2 instance
+# Setup multipath for connection redundancy
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Import and configure FSx storage for iSCSI connection
+      include_tasks: storage_config.yml
+      tags:
+        - iscsi_config        
+        - ora_bin_partition
+        - ora_bin_format
+        - ora_u01_owner_perm
+        - storage_config
+
+# ----------------------------------------------------------------------------------------------------------------------
+# DB software only installation tasks block
+# Execute 19.3 base install and applied 19.8 patch in single installation
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Oracle software only install
+      include_tasks: oracle_install.yml
+      tags:
+        - ora_dirs
+        - ora_unpack_grid_archive
+        - ora_grid_setup
+        - ora_data_lun_init
+        - software_only_install
+        - gen_db_install_rsp
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Create Oracle listener using netca configuration utility
+# Create a custome listener identified by instance name and a specific port
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Create Oracle listener
+      include_tasks: create_listener.yml
+      tags:
+        - create_listener
+        - gen_netca_rsp
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Create Oracle database instance from template using dbca utility
+# Create number of PDBs within the instance container as specified by user
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Create Oracle database
+      include_tasks: create_database.yml
+      tags:
+        - create_database
+        - gen_dbca_rsp
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Configure oracle user environment to set SID, ORACLE_HOME, PATH
+# For multiple databases on the same host, environment variables needs to be switched by user for access intended DB
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Oracle env config
+      include_tasks: oracle_env_config.yml
+      tags:
+        - ora_env_config
+
+# ----------------------------------------------------------------------------------------------------------------------
+# PDBs within a DB instance will not automatically start after a bounce 
+# Save PDBs active state will allow PDBs return to its active state after a bounce
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Save PDB state
+      include_tasks: save_pdb_state.yml
+      tags:
+        - ora_save_pdb_state
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Default Oracle instanace is in noarchive mode after initial creation.
+# Archive mode enables online backup of Oracle DBs.
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Enable instance archive mode
+      include_tasks: enable_archive_mode.yml
+      tags:
+        - enable_archive_mode
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Configure to automatically shutdown Oracle database instances and listeners when OS is rebooted.
+# Configure to automatically startup Oracle database instances and listeners when OS is rebooted.
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Enable DB auto startup and shutdown between OS reboot
+      include_tasks: enable_db_start_shut.yml
+      tags:
+        - enable_db_start_shut
+        - ora_update_oratab

@@ -1,0 +1,50 @@
+---
+- name: Install requirements for running the playbooks
+  hosts: localhost
+  connection: local
+  gather_facts: False
+  tasks:
+    - name: Install python libraries
+      pip:
+        name:
+          - netapp-lib
+          - xmltodict
+          - jmespath
+  tags:
+    - requirements_config
+
+- name: Linux Setup and Storage Config for Oracle
+  hosts: oracle
+  gather_facts: True
+  vars_files:
+    - roles/linux/defaults/main.yml
+  roles:
+    - role: linux
+  tags:
+    - linux_config
+
+
+- name: ONTAP Setup and Storage Config for Oracle
+  collections:
+    - netapp.ontap
+  hosts: "{{ hosts_group | default ('ontap') }}"
+  user: "{{ username }}"
+  connection: local
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml    
+  roles:
+    - role: ontap
+  tags:
+    - ontap_config
+
+- name: Oracle installation and configuration
+  hosts: oracle
+  gather_facts: True
+  vars_files:
+    - roles/oracle/defaults/main.yml
+    - roles/linux/defaults/main.yml
+  roles:
+    - role: oracle
+  tags:
+    - oracle_config

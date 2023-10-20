@@ -1,0 +1,79 @@
+# ----------------------------------------------------------------------------------------------------------------------
+# Import and configure FSx storage in EC2 instance 
+# Setup multipath for connection redundancy
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Discover and connect to iscsi targets to FSx storage portal addresses
+      community.general.open_iscsi:
+        portal: '{{ item }}'
+        login: yes
+        discover: yes
+      become: true
+      loop:
+        - '{{ fsx_iscsi_1 }}'
+        - '{{ fsx_iscsi_2 }}'
+      tags:
+        - iscsi_config
+
+    - name: Import luns by scan SCSI channels
+      ansible.builtin.shell: rescan-scsi-bus.sh
+      become: true
+      tags:
+        - iscsi_config
+
+    - name: Convert lun serial number to hex
+      ansible.builtin.shell: "echo '{{ ora_biny_sn }}' | tr -d '\n' | xxd -ps"
+      become: true
+      register: binhex
+      tags:
+        - ora_bin_partition
+
+    - name: Partion DB binary luns
+      community.general.parted:
+        device: "/dev/mapper/{{ vendor_id }}{{ binhex.stdout }}"
+        number: 1
+        part_type: primary
+        state: present
+        align: optimal
+      become: true
+      tags:
+        - ora_bin_partition 
+
+    - name: Format DB binary lun with xfs file system
+      community.general.filesystem:
+        fstype: xfs
+        dev: "/dev/mapper/{{ vendor_id }}{{ binhex.stdout }}p1"
+        force: yes
+      become: true
+      tags:
+        - ora_bin_format
+ 
+    - name: Create mount point for Oracle binary directory
+      ansible.builtin.file:
+        state: directory
+        path: '{{ mount_point_biny }}'
+      become: true
+      tags:
+        - ora_bin_mount_point
+ 
+    - name: Mount Oracle binary directory
+      ansible.builtin.mount:
+        path: '{{ mount_point_biny }}'
+        src: "/dev/mapper/{{ vendor_id }}{{ binhex.stdout }}p1"
+        fstype: xfs
+        state: mounted
+      become: true
+      tags:
+        - ora_mount_bin
+
+    - name: Change mount point ownership to oracle user and set permission
+      ansible.builtin.file:
+        path: '{{ mount_point_biny }}'
+        owner: '{{ oracle_user }}'
+        group: '{{ oracle_install_group }}'
+        mode: 0775
+      become: true
+      tags:
+        - ora_u01_owner_perm
+  tags:
+    - storage_config
