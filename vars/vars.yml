@@ -1,82 +1,42 @@
 #############################################################################################################
-######                 Oracle 19c deployment user configuration variables for AWS FSx/EC2              ######
+######                 Oracle 19c deployment user configuration variables                              ######
 ######                 Consolidate all variables from ontap, linux and oracle                          ######
-######                 Created by AJC 02/28/2023                                                       ######
+######                 Created by AJC 10/20/2023                                                       ######
 #############################################################################################################
 
 #############################################################################################################
 ######                 Ontap env specific config variables                                             ######
 #############################################################################################################
 
-#Please Enter FSx Cluster Name
-fsx_cluster_name: FsxId03342a82ed2c9d827
+# Define the ONTAP platform: on-prem, aws_fsx, aws_cvo
+ontap_platform: on-prem
 
-#Please Enter FSx Cluster management IP (Output from FSx/EC2 provision toolkit)
-fsx_cluster_ip: 172.30.14.19
+# Credentials
+username: "admin"
+password: "REMOVED_SECRET"
 
-#Please Enter FSx cluster inter-cluster IP
-fsx_inter_ip: 172.30.14.4
 
-#Please Enter FSx SVM name and management IP
-fsx_svm_mgmt_lif: 172.30.14.5
+###### on-prem platform specific user defined variables ######
 
-#Please Enter NFS Lif for fsx vserver (Once FSx is Created Add this Variable to all templates)
-fsx_nfs_lif: 172.30.14.5
+# Oracle SVM iSCSI lif addresses
+ora_iscsi_lif_mgmt:
+  - {name: '{{ svm_name }}_mgmt', address: 10.192.102.220, netmask: 255.255.255.0}
 
-# iSCSI volumes/luns. Volume named after hosts name followed by logical volumes names for oracle host 1.
-# For multiple hosts deployment, add more vols/luns for each addtional host, e.g. {{groups.oracle[1]}}_u01/2/3
-# and also add the luns list to host_vars as host_luns_iscsi variable for each host to be deployed.
-# u01 - Oracle binary
-# u02 - Oracle data
-# u03 - Oracle redo
+ora_iscsi_lifs_node1:
+  - {name: '{{ svm_name }}_lif_1a', address: 10.192.102.221, netmask: 255.255.255.0, vlan_name: iscsi_a, vlan_id: 3374}
+  - {name: '{{ svm_name }}_lif_1b', address: 10.192.102.222, netmask: 255.255.255.0, vlan_name: iscsi_b, vlan_id: 3375}
+ora_iscsi_lifs_node2:
+  - {name: '{{ svm_name }}_lif_2a', address: 10.192.102.223, netmask: 255.255.255.0, vlan_name: iscsi_a, vlan_id: 3374}
+  - {name: '{{ svm_name }}_lif_2b', address: 10.192.102.224, netmask: 255.255.255.0, vlan_name: iscsi_b, vlan_id: 3375}
 
-fsx_vols_iscsi:
-  - {host: ora_01, vol_name: ora_01_biny, vol_size:  50, lun_name: ora_01_biny_01, lun_size: 40}
-  - {host: ora_01, vol_name: ora_01_data, vol_size: 100, lun_name: ora_01_data_01, lun_size: 20}
-  - {host: ora_01, vol_name: ora_01_data, vol_size: 100, lun_name: ora_01_data_02, lun_size: 20}
-  - {host: ora_01, vol_name: ora_01_data, vol_size: 100, lun_name: ora_01_data_03, lun_size: 20}
-  - {host: ora_01, vol_name: ora_01_data, vol_size: 100, lun_name: ora_01_data_04, lun_size: 20}
-  - {host: ora_01, vol_name: ora_01_logs, vol_size: 100, lun_name: ora_01_logs_01, lun_size: 40}
-  - {host: ora_01, vol_name: ora_01_logs, vol_size: 100, lun_name: ora_01_logs_02, lun_size: 40}
-
-#fsx_vols_iscsi:
-#  - {host: ora_01, vol_name: ora_01_u01, vol_size:  50, lun_name: [ora_01_u01_01], lun_size: 40}
-#  - {host: ora_01, vol_name: ora_01_u02, vol_size: 100, lun_name: [ora_01_u02_01,ora_01_u02_02,ora_01_u02_03,ora_01_u02_04], lun_size: 20}
-#  - {host: ora_01, vol_name: ora_01_u03, vol_size: 100, lun_name: [ora_01_u03_01,ora_01_u03_02], lun_size: 40}
-#fsx_vols_iscsi:
-#  - {vol_name: "{{groups.oracle[0]}}_u01", vol_size:  50, type: linux, aggr_name: aggr1}
-#  - {vol_name: "{{groups.oracle[0]}}_u02", vol_size: 100, type: linux, aggr_name: aggr1}
-#  - {vol_name: "{{groups.oracle[0]}}_u03", vol_size: 100, type: linux, aggr_name: aggr1}
-
-#fsx_luns_biny:
-#  - {vol_name: "{{groups.oracle[0]}}_u01", lun_name: "{{groups.oracle[0]}}_u01_01", lun_size:  40, type: linux}
-
-#fsx_luns_data:
-#  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u02_01", lun_size:  20, type: linux}
-#  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u02_02", lun_size:  20, type: linux}
-#  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u02_03", lun_size:  20, type: linux}
-#  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u02_04", lun_size:  20, type: linux}
-
-#fsx_luns_logs:
-#  - {vol_name: "{{groups.oracle[0]}}_u03", lun_name: "{{groups.oracle[0]}}_u03_01", lun_size:  40, type: linux}
-#  - {vol_name: "{{groups.oracle[0]}}_u03", lun_name: "{{groups.oracle[0]}}_u03_02", lun_size:  40, type: linux}
 
 #############################################################################################################
 ###                   Linux env specific config variables                                                 ###
 #############################################################################################################
 
-# Mount points for Oracle binary
-mount_points:
-  - /u01
-#  - /u02
-#  - /u03
-
-# RHEL subscription if available
-redhat_sub_username: allen.cao@netapp.com	       	
+# RHEL subscription to enable repo
+redhat_sub_username: acao@netapp.com	       	
 redhat_sub_password: "REMOVED_SECRET"
-
-# Required if NetApp SnapCenter is to be deployed to protect database
-java_version: java-1.8.0-openjdk.x86_64
 
 #############################################################################################################
 ###                   Oracle DB env specific config variables                                             ###

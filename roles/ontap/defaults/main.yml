@@ -1,21 +1,50 @@
 ---
+### ONTAP default parameters ###
+################################
+
 # CA_signed_certificates (ONLY CHANGE to 'true' IF YOU ARE USING CA SIGNED CERTIFICATES
 ca_signed_certs: false
 
-# Credentials
-username: "fsxadmin"
-password: "REMOVED_SECRET"
-
-# Protocol
-data_protocol: iscsi
-
 # Vol/lun attributes
-aggr_name: aggr1
 os_type: linux
 security_style: unix
 tiering_policy: "snapshot-only"
 snapshot_policy: none
 snapshot_delete: oldest_first
+
+### Oracle SVM default parameters ###
+#####################################
+
+# Oracle SVM name
+svm_name: ora_svm
+
+# Protocol
+data_protocol: iscsi
+
+# SVM mgmt port
+svm_mgmt_port: e0m
+
+# Create root mirror volumes for oracle SVM
+ora_mirror_volumes:
+  - {ora_mirror_volume: '{{ svm_name }}_m01'}
+  - {ora_mirror_volume: '{{ svm_name }}_m02'}
+
+# Default DB volumes and luns layout
+ora_vols_iscsi:
+  - {vol_name: biny, vol_size:  50 }
+  - {vol_name: data, vol_size: 200 }
+  - {vol_name: logs, vol_size: 100 }
+
+ora_luns_iscsi:
+  - {lun_name: biny_01, lun_size: 40}
+  - {lun_name: data_01, lun_size: 40}
+  - {lun_name: data_02, lun_size: 40}
+  - {lun_name: data_03, lun_size: 40}
+  - {lun_name: data_04, lun_size: 40}
+  - {lun_name: logs_01, lun_size: 40}
+  - {lun_name: logs_02, lun_size: 40}
+
+
 
 
 

@@ -8,8 +8,8 @@
         state: present
         vserver: '{{ fsx_svm_name }}'
         aggregate_name: '{{ aggr_name }}'
-        name: '{{ item.vol_name }}'
-        size: '{{ item.vol_size }}'
+        name: "{{ item[0] }}_{{ item[1].vol_name }}"
+        size: '{{ item[1].vol_size }}'
         is_online: True
         space_guarantee: none
         percent_snapshot_space: 0
@@ -22,8 +22,9 @@
           delete_order: '{{ snapshot_delete }}'
         tiering_policy: '{{ tiering_policy }}'
         use_rest: auto
-      with_items:
-        - '{{ fsx_vols_iscsi }}' 
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_vol_name }}'
       tags:
         - create_vols
 
@@ -34,17 +35,18 @@
         password: '{{ password }}'
         state: present
         vserver: '{{ fsx_svm_name }}'
-        name: '{{ item.lun_name }}'
-        size: '{{ item.lun_size }}'
-        flexvol_name: '{{ item.vol_name }}'
+        name: "{{ item[0] }}_{{ item[1].lun_name }}"
+        size: '{{ item[1].lun_size }}'
+        flexvol_name: "{{ item[1].vol_name | reg_replace(' }}"
         ostype: '{{ os_type }}'
         space_reserve: true
         space_allocation: true
         https: true
         validate_certs: false
         use_rest: auto
-      with_items:
-        - '{{ fsx_vols_iscsi }}'
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_iscsi }}'
       tags:
         - create_luns
   tags:

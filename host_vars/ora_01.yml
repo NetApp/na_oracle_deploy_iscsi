@@ -1,21 +1,21 @@
 # User configurable Oracle host specific parameters
 
 # Oracle host IP address
-ansible_host: 172.30.15.76
+ansible_host: 10.61.180.21
 
 # Oracle iSCSI luns, match up to ora_luns_iscsi in vars.yml file for each host to be deployed
 host_luns_biny:
-  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u01_01", lun_size:  40, type: linux}
+  - {vol_name: "{{groups.oracle[0]}}_u01", lun_name: "{{groups.oracle[0]}}_u01_01", lun_size:  40, type: linux}
 
 host_luns_data:
-  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u02_01", lun_size:  20, type: linux}
-  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u02_02", lun_size:  20, type: linux}
-  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u02_03", lun_size:  20, type: linux}
-  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u02_04", lun_size:  20, type: linux}
+  - {vol_name: "{{groups.oracle[0]}}_data", lun_name: "{{groups.oracle[0]}}_data_01", lun_size:  20, type: linux}
+  - {vol_name: "{{groups.oracle[0]}}_data", lun_name: "{{groups.oracle[0]}}_data_02", lun_size:  20, type: linux}
+  - {vol_name: "{{groups.oracle[0]}}_data", lun_name: "{{groups.oracle[0]}}_data_03", lun_size:  20, type: linux}
+  - {vol_name: "{{groups.oracle[0]}}_data", lun_name: "{{groups.oracle[0]}}_data_04", lun_size:  20, type: linux}
 
 host_luns_logs:
-  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u03_01", lun_size:  40, type: linux}
-  - {vol_name: "{{groups.oracle[0]}}_u02", lun_name: "{{groups.oracle[0]}}_u03_02", lun_size:  40, type: linux}
+  - {vol_name: "{{groups.oracle[0]}}_logs", lun_name: "{{groups.oracle[0]}}_logs_01", lun_size:  40, type: linux}
+  - {vol_name: "{{groups.oracle[0]}}_logs", lun_name: "{{groups.oracle[0]}}_logs_02", lun_size:  40, type: linux}
 
 # Oracle db log mode: true or false
 log_archive_mode: true
@@ -32,11 +32,5 @@ listener_port: 1521
 # how much ram to be allocated to each DB. The grand total of SGA should not exceed 75% available RAM on node.
 memory_limit: 8192
 
-# For large SGA, up to 75% of node memory divided by 2mb. Consider the instances to be hosted on the node and 
-# how much ram to be allocated to each instance. Leave it black if hugepage is not configured on the host.
-hugepages_nr:
-
-# Add swap to EC2 instance when no swap is detected - number of blocks based on swap size divided by 128m, max 128
+# Add swap to DB server when no swap is detected - number of blocks based on swap size divided by 128m, max 128
 swap_blocks: 128
-
-

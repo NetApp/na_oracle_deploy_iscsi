@@ -1,9 +1,38 @@
 ---
+- block:
 # ----------------------------------------------------------------------------------------------------------------------
-# Connect to FSx and retrieve svm and iscsi data lifs for client access 
+# Setup of ONTAP for Oracle for platform: on-prem
+# Specific setup tasks breakout at main.yml by platform
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: ONTAP setup for on-prem platform
+      include_tasks: on-prem_ontap_config.yml
+      when: ontap_platform == 'on-prem'
+      tags:
+        - on-prem_gather_info
+        - on-prem_config_svm
+        - on-prem_enable_iscsi
+        - on-prem_mirror_rootvol
+        - on-prem_svm_mgmt_lif
+        - on-prem_svm_data_lif1
+        - on-prem_svm_data_lif2
+        - on-prem_ora_vols
+        - on-prem_ontap_config
+       
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Initial setup of ONTAP for Oracle
+# Create an Oracle svm for on-prem platform
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: Create Oracle svm 
+      include_tasks: on-prem_create_svm.yml
+      when: ontap_platform == 'on-prem' 
+      tags:
+        - on-prem_create_svm
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Connect to ONTAP and retrieve svm and iscsi data lifs for client access 
 # Provision DB volumes to be allocated to DB server
 # ----------------------------------------------------------------------------------------------------------------------
-- block:
     - name: Gather FSx config information
       include_tasks: gather_info.yml
       tags:

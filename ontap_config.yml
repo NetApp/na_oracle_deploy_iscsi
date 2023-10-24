@@ -1,0 +1,12 @@
+- name: ONTAP Setup and Storage Config for Oracle
+  collections:
+    - netapp.ontap
+  hosts: "{{ hosts_group | default ('ontap') }}"
+  connection: local
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml
+  roles:
+    - role: ontap
+  tags:
+    - ontap_config
