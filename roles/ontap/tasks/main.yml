@@ -8,69 +8,20 @@
       include_tasks: on-prem_ontap_config.yml
       when: ontap_platform == 'on-prem'
       tags:
-        - on-prem_gather_info
+        - on-prem_set_fact
         - on-prem_config_svm
         - on-prem_enable_iscsi
         - on-prem_mirror_rootvol
         - on-prem_svm_mgmt_lif
         - on-prem_svm_data_lif1
         - on-prem_svm_data_lif2
-        - on-prem_ora_vols
+        - on-prem_ora_vols_odd
+        - on-prem_ora_vols_evn
+        - on-prem_ora_vols_data1
+        - on-prem_ora_vols_data2
+        - on-prem_ora_luns_odd
+        - on-prem_ora_luns_evn
+        - on-prem_ora_luns_data1
+        - on-prem_ora_luns_data2
+        - on-prem_ora_igroup
         - on-prem_ontap_config
-       
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Initial setup of ONTAP for Oracle
-# Create an Oracle svm for on-prem platform
-# ----------------------------------------------------------------------------------------------------------------------
-    - name: Create Oracle svm 
-      include_tasks: on-prem_create_svm.yml
-      when: ontap_platform == 'on-prem' 
-      tags:
-        - on-prem_create_svm
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Connect to ONTAP and retrieve svm and iscsi data lifs for client access 
-# Provision DB volumes to be allocated to DB server
-# ----------------------------------------------------------------------------------------------------------------------
-    - name: Gather FSx config information
-      include_tasks: gather_info.yml
-      tags:
-        - gather_fsx_info
-        - create_vols
-        - create_luns
-        - create_vols_luns
-        - storage_config
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Provision DB volumes to be allocated to DB server
-# Create volumes and luns in FSx svm
-# ----------------------------------------------------------------------------------------------------------------------
-    - name: Create a volume on FSx svm
-      include_tasks: vol_lun_config.yml
-      tags:
-        - create_vols
-        - create_luns
-        - create_vols_luns
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Provision DB volumes to be allocated to DB server
-# Create and map DB server igroup to DB volume
-# ----------------------------------------------------------------------------------------------------------------------
-    - name: Create DB server igroup
-      include_tasks: igroup_config.yml
-      tags:
-        - create_igroup
-        - map_igroup
-        - config_igroup
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Gather luns layout infor for DB
-# Delegate luns IDs to DB host for iscsi configuration
-# ----------------------------------------------------------------------------------------------------------------------
-    - name: Gather FSx luns info 
-      include_tasks: gather_lun_info.yml
-      tags:
-        - gather_lun_info
-        - storage_config
-        - ora_data_lun_init

@@ -30,19 +30,28 @@ ora_mirror_volumes:
   - {ora_mirror_volume: '{{ svm_name }}_m02'}
 
 # Default DB volumes and luns layout
-ora_vols_iscsi:
+ora_vols_bilog:
   - {vol_name: biny, vol_size:  50 }
-  - {vol_name: data, vol_size: 200 }
   - {vol_name: logs, vol_size: 100 }
 
-ora_luns_iscsi:
-  - {lun_name: biny_01, lun_size: 40}
-  - {lun_name: data_01, lun_size: 40}
-  - {lun_name: data_02, lun_size: 40}
-  - {lun_name: data_03, lun_size: 40}
-  - {lun_name: data_04, lun_size: 40}
-  - {lun_name: logs_01, lun_size: 40}
-  - {lun_name: logs_02, lun_size: 40}
+ora_vols_data1:
+  - {vol_name: dat1, vol_size: 100 }
+
+ora_vols_data2:
+  - {vol_name: dat2, vol_size: 100 }
+
+ora_luns_bilog:
+  - {vol_name: biny, lun_name: biny_01, lun_size: 40}
+  - {vol_name: logs, lun_name: logs_01, lun_size: 40}
+  - {vol_name: logs, lun_name: logs_02, lun_size: 40}
+
+ora_luns_data1:
+  - {vol_name: dat1, lun_name: dat1_01, lun_size: 40}
+  - {vol_name: dat1, lun_name: dat1_03, lun_size: 40}
+
+ora_luns_data2:
+  - {vol_name: dat2, lun_name: dat2_02, lun_size: 40}
+  - {vol_name: dat2, lun_name: dat2_04, lun_size: 40}
 
 
 

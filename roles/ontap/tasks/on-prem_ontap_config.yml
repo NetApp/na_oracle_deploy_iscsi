@@ -1,59 +1,20 @@
 ---
 - block:
-    - name: Gather cluster node and aggregate name
-      na_ontap_rest_info:
-        hostname: '{{ inventory_hostname }}'
-        username: '{{ username }}'
-        password: '{{ password }}'
-        validate_certs: false
-        https: true
-        use_python_keys: true
-        gather_subset:
-          - aggregate_info
-          - cluster_node_info
-      register: results
+    - name: Set fact for dynamic variables retrieved from ONTAP and others
+      include_tasks: on-prem_set_fact.yml
       tags: 
-        - on-prem_gather_info 
+        - on-prem_set_fact
         - on-prem_config_svm
         - on-prem_mirror_rootvol
         - on-prem_svm_mgmt_lif
         - on-prem_svm_data_lif1
         - on-prem_svm_data_lif2
-        - on-prem_ora_vols
-
-    - debug:
-        msg: "{{ results }}"
-      tags:
-        - on-prem_gather_info
-
-    - set_fact:
-        data_aggregates: "{{ results | json_query ('ontap_info.storage_aggregates.records[*].name') }}"
-      tags:
-        - on-prem_gather_info
-        - on-prem_config_svm
-        - on-prem_mirror_rootvol
-        - on-prem_ora_vols
-
-    - debug:
-        msg: '{{ data_aggregates }}'
-      tags:
-        - on-prem_gather_info
-        - on-prem_config_svm
-        - on-prem_mirror_rootvol
-
-    - set_fact:
-        cluster_nodes: "{{ results | json_query ('ontap_info.cluster_nodes.records[*].name') }}"
-      tags:
-        - on-prem_gather_info
-        - on-prem_svm_mgmt_lif
-        - on-prem_svm_data_lif1
-        - on-prem_svm_data_lif2
-
-    - debug:
-        msg: '{{ cluster_nodes }}'
-      tags:
-        - on-prem_gather_info
-        - on-prem_svm_mgmt_lif
+        - on-prem_ora_vols_odd
+        - on-prem_ora_vols_evn
+        - on-prem_ora_vols_data1
+        - on-prem_ora_vols_data2
+        - on-prem_ora_luns_odd
+        - on-prem_ora_luns_evn
 
     - name: Create Oracle data SVM with iSCSI
       na_ontap_svm:
@@ -184,7 +145,53 @@
       tags:
         - on-prem_svm_data_lif2
 
-    - name: Create FlexVols for Oracle database
+    - name: Create binary and logs volumes on node1 for odd indexed server in hosts file
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        aggregate_name: '{{ data_aggregates[0] }}'
+        size: '{{ item.1.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - '{{ odd_dbsvr }}'
+        - '{{ ora_vols_bilog }}'
+      when: odd_dbsvr != None
+      tags:
+        - on-prem_ora_vols_odd
+
+    - name: Create binary and logs volumes on node2 for even indexed server in hosts file
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        aggregate_name: '{{ data_aggregates[1] }}'
+        size: '{{ item.1.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - '{{ evn_dbsvr }}'
+        - '{{ ora_vols_bilog }}'
+      when: evn_dbsvr != None
+      tags:
+        - on-prem_ora_vols_evn
+
+    - name: Create data volumes for all oracle servers in hosts file on node1 
       na_ontap_volume:
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'
@@ -202,9 +209,153 @@
         validate_certs: false
       with_nested:
         - "{{ groups['oracle'] }}"
-        - '{{ ora_vols_iscsi }}'
+        - '{{ ora_vols_data1 }}'
       tags:
-        - on-prem_ora_vols
+        - on-prem_ora_vols_data1
+
+    - name: Create data volumes for all oracle servers in hosts file on node2
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        aggregate_name: '{{ data_aggregates[1] }}'
+        size: '{{ item.1.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_vols_data2 }}'
+      tags:
+        - on-prem_ora_vols_data2
+
+    - name: Create the luns in Oracle binary and logs volumes on node1
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: true
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - '{{ odd_dbsvr }}'
+        - '{{ ora_luns_bilog }}'
+      when: odd_dbsvr != None
+      tags:
+        - on-prem_ora_luns_odd
+
+    - name: Create the luns in Oracle binary and logs volumes on node2
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: true
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - '{{ evn_dbsvr }}'
+        - '{{ ora_luns_bilog }}'
+      when: evn_dbsvr != None
+      tags:
+        - on-prem_ora_luns_evn
+
+    - name: Create the luns in Oracle data volumes on node1
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: false
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data1 }}'
+      tags:
+        - on-prem_ora_luns_data1
+
+    - name: Create the luns in Oracle data volumes on node2
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: false
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data2 }}'
+      tags:
+        - on-prem_ora_luns_data2
+
+    - name: Create the Oracle initiators groups
+      na_ontap_igroup:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        initiator: '{{ item.1 }}'
+        ostype: '{{ os_type }}'
+        initiator_group_type: '{{ data_protocol }}'
+        name: '{{ item.0.host_name }}'
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_subelements:
+        - '{{ ora_igroup }}'
+        - iqn
+      tags:
+        - on-prem_ora_igroup
+
+    - name: Map lun to Oracle initiators groups for Oracle binary 
+      na_ontap_lun_map:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        initiator_group_name: '{{ item.igroup_name }}'
+        path: "/vol/{{ item.vol_name }}/{{ item.lun_name }}"
+        https: true
+        validate_certs: false
+      with_items:
+        - '{{ ora_datastores_binary }}'
+      tags:
+        - on-prem_lun_map
 
   tags:
     - on-prem_ontap_config

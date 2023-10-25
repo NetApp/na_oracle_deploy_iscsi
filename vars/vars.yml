@@ -38,6 +38,10 @@ ora_iscsi_lifs_node2:
 redhat_sub_username: acao@netapp.com	       	
 redhat_sub_password: "REMOVED_SECRET"
 
+ora_igroup:
+  - {host_name: ora_01, iqn: ["iqn.1994-05.com.redhat:e4aad19c41d0"]}
+  - {host_name: ora_02, iqn: ["iqn.1994-05.com.redhat:e4aad19c41d0"]}
+
 #############################################################################################################
 ###                   Oracle DB env specific config variables                                             ###
 #############################################################################################################

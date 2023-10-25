@@ -1,0 +1,50 @@
+---
+- block:
+    - name: Gather cluster node and aggregate name
+      na_ontap_rest_info:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        validate_certs: false
+        https: true
+        use_python_keys: true
+        gather_subset:
+          - aggregate_info
+          - cluster_node_info
+      register: results
+
+    - debug:
+        msg: "{{ results }}"
+
+    - set_fact:
+        data_aggregates: "{{ results | json_query ('ontap_info.storage_aggregates.records[*].name') }}"
+
+    - debug:
+        msg: '{{ data_aggregates }}'
+
+    - set_fact:
+        cluster_nodes: "{{ results | json_query ('ontap_info.cluster_nodes.records[*].name') }}"
+
+    - debug:
+        msg: '{{ cluster_nodes }}'
+
+    - set_fact:
+        odd_dbsvr: "{{ groups['oracle'][::2] }}"
+
+    - debug:
+        msg: '{{ odd_dbsvr }}'
+
+    - set_fact:
+        evn_dbsvr: "{{ groups['oracle'][1::2] }}"
+
+    - debug:
+        msg: '{{ evn_dbsvr }}'
+
+  tags:
+    - on-prem_set_fact  
+    - on-prem_ora_vols_data1
+    - on-prem_ora_vols_data2
+    - on-prem_ora_luns_odd
+    - on-prem_ora_luns_evn
+    - on-prem_ora_luns_data1
+    - on-prem_ora_luns_data2
