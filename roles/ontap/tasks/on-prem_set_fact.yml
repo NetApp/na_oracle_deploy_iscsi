@@ -8,9 +8,12 @@
         validate_certs: false
         https: true
         use_python_keys: true
+        fields:
+          - '*'
         gather_subset:
           - aggregate_info
           - cluster_node_info
+          - storage_luns_info
       register: results
 
     - debug:
@@ -40,6 +43,39 @@
     - debug:
         msg: '{{ evn_dbsvr }}'
 
+    - set_fact:
+        biny_lun_hex: "{{ results | json_query ('ontap_info.storage_luns.records[?contains(name, `biny`)].serial_hex') }}"
+
+    - set_fact:
+        data_lun_hex: "{{ results | json_query ('ontap_info.storage_luns.records[?contains(name, `dat`)].serial_hex') }}"
+
+    - set_fact:
+        logs_lun_hex: "{{ results | json_query ('ontap_info.storage_luns.records[?contains(name, `logs`)].serial_hex') }}"
+
+    - set_fact:
+        biny_lun_name: "{{ results | json_query ('ontap_info.storage_luns.records[?contains(name, `biny`)].location.logical_unit') }}"
+ 
+    - set_fact:
+        data_lun_name: "{{ results | json_query ('ontap_info.storage_luns.records[?contains(name, `dat`)].location.logical_unit') }}"
+
+    - set_fact:
+        logs_lun_name: "{{ results | json_query ('ontap_info.storage_luns.records[?contains(name, `logs`)].location.logical_unit') }}"
+
+    - set_fact:
+        biny_lun_name_hex: "{{ dict(biny_lun_name | zip(biny_lun_hex)) | dict2items(key_name='lun_name', value_name='hex') }}"
+    - debug:
+        msg: '{{ biny_lun_name_hex }}'
+
+    - set_fact:
+        data_lun_name_hex: "{{ dict(data_lun_name | zip(data_lun_hex)) | dict2items(key_name='lun_name', value_name='hex') }}"
+    - debug:
+        msg: '{{ data_lun_name_hex }}'
+
+    - set_fact:
+        logs_lun_name_hex: "{{ dict(logs_lun_name | zip(logs_lun_hex)) | dict2items(key_name='lun_name', value_name='hex') }}"
+    - debug:
+        msg: '{{ logs_lun_name_hex }}'
+    
   tags:
     - on-prem_set_fact  
     - on-prem_ora_vols_data1

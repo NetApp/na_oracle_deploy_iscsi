@@ -24,4 +24,5 @@
         - on-prem_ora_luns_data1
         - on-prem_ora_luns_data2
         - on-prem_ora_igroup
+        - on-prem_ora_map_bilog
         - on-prem_ontap_config

@@ -341,21 +341,23 @@
       tags:
         - on-prem_ora_igroup
 
-    - name: Map lun to Oracle initiators groups for Oracle binary 
+    - name: Map lun to Oracle initiators groups for Oracle binary, logs 
       na_ontap_lun_map:
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'
         password: '{{ password }}'
         state: present
         vserver: '{{ svm_name }}'
-        initiator_group_name: '{{ item.igroup_name }}'
-        path: "/vol/{{ item.vol_name }}/{{ item.lun_name }}"
+        initiator_group_name: '{{ item.0 }}'
+        path: "/vol/{{ item.0 }}_{{ item.1.vol_name }}/{{ item.0}}_{{ item.1.lun_name }}"
+        use_rest: auto
         https: true
         validate_certs: false
-      with_items:
-        - '{{ ora_datastores_binary }}'
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_bilog }}'
       tags:
-        - on-prem_lun_map
+        - on-prem_ora_map_bilog
 
   tags:
     - on-prem_ontap_config
