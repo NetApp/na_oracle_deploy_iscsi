@@ -10,14 +10,18 @@ preinstall_rpm: oracle-database-preinstall-19c
 hugepages_nr:
 
 iscsi_replacement_timeout: 5
-iqns: []
 
 # Required if NetApp SnapCenter is to be deployed to protect database
 java_version: java-1.8.0-openjdk.x86_64
 
+# AWS NetApp vendor ID
+vendor_id: 3600a0980
+
+# Add swap to DB server when no swap is detected - number of blocks based on swap size divided by 128m, max 128
+swap_blocks: 64 
+
 
 # Oracle binary installed in mount point /u01
-# Oracle storage based on storage type: NFS  [ oracle_base: /u01/app/oracle, data: /u02/oradata, logs: /u03/oraredo ]; 
 # Oracle storage based on storage type: ASM  [ oracle_base: /u01/app/oracle, data: dg +DATA,         logs: dg +LOGS ]; 
 mount_point_biny: /u01
 oracle_root: /u01/app
@@ -28,5 +32,13 @@ oracle_install_group: oinstall
 oracle_data: +DATA
 oracle_reco: +LOGS
 
-# AWS NetApp vendor ID
-vendor_id: 3600a0980 
+# Oracle db log mode: true or false
+log_archive_mode: true
+
+# Number of pluggable database per container instance identified by sid
+pdb_num: 3
+pdb_name: "{{ oracle_sid }}_pdb"
+
+# CDB listener port, use different listener port for additional CDB on same host
+listener_port: 1521
+

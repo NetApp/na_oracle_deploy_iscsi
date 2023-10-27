@@ -1,3 +1,16 @@
+- name: Retrieve iSCSI initiator from Oracle hosts for lun mapping
+  hosts: oracle
+  gather_facts: True
+  vars_files:
+    - roles/linux/defaults/main.yml
+  tasks:
+    - name: Call get_initiator tasks block
+      include_role:
+        name: linux
+        tasks_from: get_initiator.yml
+  tags:
+    - iscsi_initiator
+
 - name: ONTAP Setup and Storage Config for Oracle
   collections:
     - netapp.ontap

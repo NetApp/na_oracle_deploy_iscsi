@@ -5,16 +5,15 @@
       become: true
       register: facts
 
-    - debug:
-        msg:
-          "{{ facts.ansible_facts.ansible_iscsi_iqn }}"
-
     - set_fact:
         iqn: "{{ facts.ansible_facts.ansible_iscsi_iqn }}"
+    - debug:
+        msg:
+          '{{ iqn }}'
       delegate_facts: true
       delegate_to: '{{ item }}'
       loop: "{{ groups['ontap'] }}"
- 
+
   tags:
-    - get_initiator
+    - iscsi_initiator
     - ontap_config

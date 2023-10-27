@@ -1,36 +1,13 @@
 # User configurable Oracle host specific parameters
 
-# Oracle host IP address
-ansible_host: 10.61.180.23
-
-# Oracle iSCSI luns, match up to ora_luns_iscsi in vars.yml file for each host to be deployed
-host_luns_biny:
-  - {vol_name: "{{groups.oracle[0]}}_u01", lun_name: "{{groups.oracle[0]}}_u01_01", lun_size:  40, type: linux}
-
-host_luns_data:
-  - {vol_name: "{{groups.oracle[0]}}_data", lun_name: "{{groups.oracle[0]}}_data_01", lun_size:  20, type: linux}
-  - {vol_name: "{{groups.oracle[0]}}_data", lun_name: "{{groups.oracle[0]}}_data_02", lun_size:  20, type: linux}
-  - {vol_name: "{{groups.oracle[0]}}_data", lun_name: "{{groups.oracle[0]}}_data_03", lun_size:  20, type: linux}
-  - {vol_name: "{{groups.oracle[0]}}_data", lun_name: "{{groups.oracle[0]}}_data_04", lun_size:  20, type: linux}
-
-host_luns_logs:
-  - {vol_name: "{{groups.oracle[0]}}_logs", lun_name: "{{groups.oracle[0]}}_logs_01", lun_size:  40, type: linux}
-  - {vol_name: "{{groups.oracle[0]}}_logs", lun_name: "{{groups.oracle[0]}}_logs_02", lun_size:  40, type: linux}
-
-# Oracle db log mode: true or false
-log_archive_mode: true
+# Dedicate storage IP addresses
+iscsi_ips:
+  - 10.61.180.30
+  - 10.61.180.31
 
 # Number of pluggable database per container instance identified by sid
-oracle_sid: ORATST 
-pdb_num: 3 
-pdb_name: "{{ oracle_sid }}_pdb"
-
-# CDB listener port, use different listener port for additional CDB on same host
-listener_port: 1521
+oracle_sid: NTAP2
 
 # CDB is created with SGA at 75% of memory_limit, MB. Consider how many databases to be hosted on the node and 
 # how much ram to be allocated to each DB. The grand total of SGA should not exceed 75% available RAM on node.
 memory_limit: 8192
-
-# Add swap to DB server when no swap is detected - number of blocks based on swap size divided by 128m, max 128
-swap_blocks: 128
