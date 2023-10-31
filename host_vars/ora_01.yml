@@ -1,6 +1,6 @@
 # User configurable Oracle host specific parameters
 
-# Dedicate storage IP addresses
+# Dedicate storage IP addresses ( for on-prem deployment )
 iscsi_ips:
   - 10.61.180.24
   - 10.61.180.29

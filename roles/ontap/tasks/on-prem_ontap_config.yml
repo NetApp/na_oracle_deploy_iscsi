@@ -15,6 +15,7 @@
         - on-prem_ora_vols_data2
         - on-prem_ora_luns_odd
         - on-prem_ora_luns_evn
+        - on-prem_ora_igroup
 
     - name: Create Oracle data SVM with iSCSI
       na_ontap_svm:
@@ -45,7 +46,7 @@
         https: true 
         validate_certs: false
       tags:
-        - on-prem_enable_iscsi
+        - on-prem_config_svm
 
     - name: Create the load-sharing mirror volumes for the root volume
       na_ontap_volume: 
@@ -77,7 +78,7 @@
         role: data 
         protocols: none 
         home_node: '{{ cluster_nodes[0] }}' 
-        home_port: '{{ svm_mgmt_port }}'
+        home_port: "a0a-{{ item.vlan_id }}"
         address: '{{ item.address }}' 
         netmask: '{{ item.netmask }}' 
         interface_name: '{{ item.name }}' 
@@ -89,7 +90,7 @@
         https: true 
         validate_certs: false
       with_items:
-        - '{{ ora_iscsi_lif_mgmt }}'
+      - '{{ ora_iscsi_lif_mgmt }}'
       tags:
         - on-prem_svm_mgmt_lif
 
@@ -103,10 +104,10 @@
         role: data
         protocols: '{{ data_protocol }}'
         home_node: '{{ cluster_nodes[0] }}'
-        home_port: "a0a-{{ item.1.vlan_id }}"
-        address: '{{ item.0.address }}'
-        netmask: '{{ item.0.netmask }}'
-        interface_name: '{{ item.0.name }}'
+        home_port: "a0a-{{ item.vlan_id }}"
+        address: '{{ item.address }}'
+        netmask: '{{ item.netmask }}'
+        interface_name: '{{ item.name }}'
         admin_status: up
         failover_policy: disabled
         firewall_policy: data
@@ -331,17 +332,17 @@
         initiator: '{{ item.1 }}'
         ostype: '{{ os_type }}'
         initiator_group_type: '{{ data_protocol }}'
-        name: '{{ item.0.host_name }}'
+        name: '{{ item.0 }}'
         use_rest: auto
         https: true
         validate_certs: false
-      with_subelements:
-        - '{{ ora_igroup }}'
-        - iqn
+      with_together:
+        - "{{ groups['oracle'] }}"
+        - '{{ host_iqns }}'
       tags:
         - on-prem_ora_igroup
 
-    - name: Map lun to Oracle initiators groups for Oracle binary, logs 
+    - name: Map binary, logs luns to respective initiators groups for Oracle hosts
       na_ontap_lun_map:
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'
@@ -358,6 +359,43 @@
         - '{{ ora_luns_bilog }}'
       tags:
         - on-prem_ora_map_bilog
+
+    - name: Map Oracle data luns to respective initiators groups for Oracle hosts
+      na_ontap_lun_map:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        initiator_group_name: '{{ item.0 }}'
+        path: "/vol/{{ item.0 }}_{{ item.1.vol_name }}/{{ item.0}}_{{ item.1.lun_name }}"
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data1 }}'
+      tags:
+        - on-prem_ora_map_data
+
+    - name: Map Oracle data luns to respective initiators groups for Oracle hosts
+      na_ontap_lun_map:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: present
+        vserver: '{{ svm_name }}'
+        initiator_group_name: '{{ item.0 }}'
+        path: "/vol/{{ item.0 }}_{{ item.1.vol_name }}/{{ item.0}}_{{ item.1.lun_name }}"
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data2 }}'
+      tags:
+        - on-prem_ora_map_data
+
 
   tags:
     - on-prem_ontap_config

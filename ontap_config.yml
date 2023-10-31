@@ -1,15 +1,16 @@
-- name: Retrieve iSCSI initiator from Oracle hosts for lun mapping
+- name: Retrieve ansible facts such as iSCSI initiator from Oracle hosts for lun mapping
   hosts: oracle
   gather_facts: True
   vars_files:
     - roles/linux/defaults/main.yml
   tasks:
-    - name: Call get_initiator tasks block
+    - name: Call set_host_facts tasks block
       include_role:
         name: linux
-        tasks_from: get_initiator.yml
+        tasks_from: set_host_facts.yml
   tags:
-    - iscsi_initiator
+    - set_host_facts
+    - on-prem_ora_igroup
 
 - name: ONTAP Setup and Storage Config for Oracle
   collections:

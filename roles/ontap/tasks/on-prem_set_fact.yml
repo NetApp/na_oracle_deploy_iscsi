@@ -16,8 +16,8 @@
           - storage_luns_info
       register: results
 
-    - debug:
-        msg: "{{ results }}"
+#    - debug:
+#        msg: "{{ results }}"
 
     - set_fact:
         data_aggregates: "{{ results | json_query ('ontap_info.storage_aggregates.records[*].name') }}"
@@ -42,6 +42,12 @@
 
     - debug:
         msg: '{{ evn_dbsvr }}'
+
+    - set_fact:
+        host_iqns: "{{ groups['oracle'] | map('extract', hostvars, 'ansible_iscsi_iqn') | list }}"
+
+    - debug:
+        msg: '{{ host_iqns }}'
 
     - set_fact:
         biny_lun_hex: "{{ results | json_query ('ontap_info.storage_luns.records[?contains(name, `biny`)].serial_hex') }}"
@@ -78,9 +84,17 @@
     
   tags:
     - on-prem_set_fact  
+    - on-prem_config_svm
+    - on-prem_mirror_rootvol
+    - on-prem_svm_mgmt_lif
+    - on-prem_svm_data_lif1
+    - on-prem_svm_data_lif2
+    - on-prem_ora_vols_odd
+    - on-prem_ora_vols_evn
     - on-prem_ora_vols_data1
     - on-prem_ora_vols_data2
     - on-prem_ora_luns_odd
     - on-prem_ora_luns_evn
     - on-prem_ora_luns_data1
     - on-prem_ora_luns_data2
+    - on-prem_ora_igroup

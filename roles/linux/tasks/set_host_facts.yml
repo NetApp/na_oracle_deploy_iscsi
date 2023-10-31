@@ -1,0 +1,9 @@
+---
+- block:
+    - name: Gather Ansible facts from Oracle hosts
+      ansible.builtin.setup:
+      become: true
+
+  tags:
+    - set_host_facts
+    - ontap_config

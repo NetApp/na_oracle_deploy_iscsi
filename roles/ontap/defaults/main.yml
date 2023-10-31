@@ -16,7 +16,7 @@ snapshot_delete: oldest_first
 #####################################
 
 # Oracle SVM name
-svm_name: ora_svm
+svm_name: oracle_svm
 
 # Protocol
 data_protocol: iscsi

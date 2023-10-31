@@ -10,7 +10,7 @@
 
 #Disable Firewall Deamon
     - name: Disable firewall deamon (firewalld)
-      when: ansible_facts ['distribution'] == "RedHat" and ansible_facts ['distribution_major_version'] == "7"
+      when: ansible_facts ['distribution'] == "RedHat" 
       service: 
         name: firewalld 
         state: stopped

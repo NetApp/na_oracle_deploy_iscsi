@@ -10,6 +10,7 @@ preinstall_rpm: oracle-database-preinstall-19c
 hugepages_nr:
 
 iscsi_replacement_timeout: 5
+iqn: []
 
 # Required if NetApp SnapCenter is to be deployed to protect database
 java_version: java-1.8.0-openjdk.x86_64

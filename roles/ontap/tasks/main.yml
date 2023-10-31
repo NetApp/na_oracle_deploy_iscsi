@@ -10,7 +10,6 @@
       tags:
         - on-prem_set_fact
         - on-prem_config_svm
-        - on-prem_enable_iscsi
         - on-prem_mirror_rootvol
         - on-prem_svm_mgmt_lif
         - on-prem_svm_data_lif1
@@ -25,4 +24,5 @@
         - on-prem_ora_luns_data2
         - on-prem_ora_igroup
         - on-prem_ora_map_bilog
+        - on-prem_ora_map_data
         - on-prem_ontap_config

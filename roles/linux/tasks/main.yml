@@ -42,18 +42,6 @@
         - inst_compat-libcap1-1.10
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Create Oracle base directory
-# Create Oracle data directory
-# Create Oracle recovery directory
-# ----------------------------------------------------------------------------------------------------------------------
-#    - name: Create Oracle base directories
-#      include_tasks: create_database_dir.yml
-#      tags:
-#        - oracle_base
-#        - oracle_data
-#        - oracle_reco
-
-# ----------------------------------------------------------------------------------------------------------------------
 # Disable transparent hugepages in current system
 # Disable transparent hugepages at reboot
 # Configure Kernel for hugepages
@@ -123,11 +111,10 @@
         - add_swap
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Set facts for host iscsi initiator gathered from ansible facts for DB deployment
+# Set facts for host such as iscsi initiator gathered from ansible facts for DB deployment
 # ----------------------------------------------------------------------------------------------------------------------
-    - name: Gather and set host iscsi initiator   
-      include_tasks: get_initiator.yml
+    - name: Gather and set host ansible facts   
+      include_tasks: set_host_facts.yml
       tags:
-        - iscsi_initiator
+        - set_host_facts
         - ontap_config
-
