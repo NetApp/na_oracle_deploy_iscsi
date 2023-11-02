@@ -99,7 +99,7 @@
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'
         password: '{{ password }}'
-        state: present
+        state: present 
         vserver: '{{ svm_name }}'
         role: data
         protocols: '{{ data_protocol }}'
@@ -125,7 +125,7 @@
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'
         password: '{{ password }}'
-        state: present
+        state: present 
         vserver: '{{ svm_name }}'
         role: data
         protocols: '{{ data_protocol }}'
@@ -360,7 +360,7 @@
       tags:
         - on-prem_ora_map_bilog
 
-    - name: Map Oracle data luns to respective initiators groups for Oracle hosts
+    - name: Map Oracle data1 luns to respective initiators groups for Oracle hosts
       na_ontap_lun_map:
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'
@@ -378,7 +378,7 @@
       tags:
         - on-prem_ora_map_data
 
-    - name: Map Oracle data luns to respective initiators groups for Oracle hosts
+    - name: Map Oracle data2 luns to respective initiators groups for Oracle hosts
       na_ontap_lun_map:
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'

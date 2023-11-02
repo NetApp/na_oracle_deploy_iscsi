@@ -1,17 +1,17 @@
 # ----------------------------------------------------------------------------------------------------------------------
-# Import and configure FSx storage in EC2 instance 
+# Import and configure ONTAP storage in Oracle server
 # Setup multipath for connection redundancy
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
-    - name: Discover and connect to iscsi targets to FSx storage portal addresses
+    - name: Discover and connect to iscsi targets to ONTAP storage portal addresses
       community.general.open_iscsi:
-        portal: '{{ item }}'
+        portal: '{{ item.address }}'
         login: yes
         discover: yes
       become: true
-      loop:
-        - '{{ fsx_iscsi_1 }}'
-        - '{{ fsx_iscsi_2 }}'
+      with_items:
+        - '{{ ora_iscsi_lifs_node1 }}'
+        - '{{ ora_iscsi_lifs_node2 }}'
       tags:
         - iscsi_config
 
@@ -20,6 +20,67 @@
       become: true
       tags:
         - iscsi_config
+
+    - set_fact:
+        host_biny_lun_hex: "{{ item }}"
+      with_items: 
+        - '{{ biny_lun_name_hex }}'
+      when: "inventory_hostname in item.lun_name"
+      tags:
+        - ora_host_lun_hex
+        - ora_multipath_conf
+
+    - set_fact:
+        host_data_lun_hex: "{{ host_data_lun_hex | default([]) + [{ 'lun_name': item.lun_name, 'hex' : item.hex }] }}"
+      with_items:
+        - '{{ data_lun_name_hex }}'
+      when: "inventory_hostname in item.lun_name"
+      tags:
+        - ora_host_lun_hex
+        - ora_multipath_conf
+
+    - set_fact:
+        host_logs_lun_hex: "{{ host_logs_lun_hex | default([]) + [{ 'lun_name': item.lun_name, 'hex' : item.hex }] }}"
+      with_items:
+        - '{{ logs_lun_name_hex }}'
+      when: "inventory_hostname in item.lun_name"
+      tags:
+        - ora_host_lun_hex
+        - ora_multipath_conf
+
+    - name: Create multipath configuration file
+      ansible.builtin.template:
+        src: "multipath.tmp"
+        dest: "/etc/multipath.conf"
+      become: true
+      tags:
+        - ora_multipath_conf
+
+    - name: Update multipath configuration file with easy naming 
+      ansible.builtin.blockinfile:
+        path: /etc/multipath.conf
+        insertbefore: '}'
+        marker: "# {marker} ANSIBLE MANAGED BLOCK {{ item.lun_name }}"
+        block: |5
+             multipath {
+             wwid            {{ vendor_id }}{{ item.hex }}
+             alias           {{ item.lun_name }}
+             }
+      become: true
+      with_items:
+        - '{{ host_biny_lun_hex }}'
+        - '{{ host_data_lun_hex }}'
+        - '{{ host_logs_lun_hex }}'
+      tags:
+        - ora_multipath_conf
+
+    - name: Restart multipath
+      ansible.builtin.service:
+        name: multipathd
+        state: restarted
+      become: true
+      tags:
+        - ora_multipath_conf
 
     - name: Convert lun serial number to hex
       ansible.builtin.shell: "echo '{{ ora_biny_sn }}' | tr -d '\n' | xxd -ps"

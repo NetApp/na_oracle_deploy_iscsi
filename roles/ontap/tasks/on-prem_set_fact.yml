@@ -69,18 +69,30 @@
 
     - set_fact:
         biny_lun_name_hex: "{{ dict(biny_lun_name | zip(biny_lun_hex)) | dict2items(key_name='lun_name', value_name='hex') }}"
-    - debug:
-        msg: '{{ biny_lun_name_hex }}'
+      delegate_facts: true
+      delegate_to: '{{ item }}'
+      loop: "{{ groups['oracle'] }}"
+
+#    - debug:
+#        msg: '{{ biny_lun_name_hex }}'
 
     - set_fact:
         data_lun_name_hex: "{{ dict(data_lun_name | zip(data_lun_hex)) | dict2items(key_name='lun_name', value_name='hex') }}"
-    - debug:
-        msg: '{{ data_lun_name_hex }}'
+      delegate_facts: true
+      delegate_to: '{{ item }}'
+      loop: "{{ groups['oracle'] }}"
+
+#    - debug:
+#        msg: '{{ data_lun_name_hex }}'
 
     - set_fact:
         logs_lun_name_hex: "{{ dict(logs_lun_name | zip(logs_lun_hex)) | dict2items(key_name='lun_name', value_name='hex') }}"
-    - debug:
-        msg: '{{ logs_lun_name_hex }}'
+      delegate_facts: true
+      delegate_to: '{{ item }}'
+      loop: "{{ groups['oracle'] }}"
+
+#    - debug:
+#        msg: '{{ logs_lun_name_hex }}'
     
   tags:
     - on-prem_set_fact  

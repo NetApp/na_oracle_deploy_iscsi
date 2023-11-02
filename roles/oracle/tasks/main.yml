@@ -1,14 +1,16 @@
 ---
 - block:
 # ----------------------------------------------------------------------------------------------------------------------
-# Import and configure FSx storage in EC2 instance
+# Import and configure ONTAP storage in Oracle server
 # Setup multipath for connection redundancy
 # ----------------------------------------------------------------------------------------------------------------------
-    - name: Import and configure FSx storage for iSCSI connection
+    - name: Import and configure ONTAP storage for iSCSI connection
       include_tasks: storage_config.yml
       tags:
         - iscsi_config        
+        - ora_host_lun_hex
         - ora_bin_partition
+        - ora_multipath_conf
         - ora_bin_format
         - ora_u01_owner_perm
         - storage_config

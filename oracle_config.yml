@@ -1,0 +1,31 @@
+---
+- name: Retrieve ONTAP facts for mapping Oracle storage luns to hosts 
+  collections:
+    - netapp.ontap
+  hosts: "{{ hosts_group | default ('ontap') }}"
+  connection: local
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml
+  tasks:
+    - name: Call on-prem_set_fact tasks block
+      include_role:
+        name: ontap 
+        tasks_from: on-prem_set_fact.yml
+  tags:
+    - set_ontap_facts
+    - ora_host_lun_hex
+    - ora_multipath_conf
+
+- name: Oracle installation and configuration
+  hosts: oracle
+  gather_facts: True
+  vars_files:
+    - roles/oracle/defaults/main.yml
+    - roles/linux/defaults/main.yml
+    - roles/ontap/defaults/main.yml
+  roles:
+    - role: oracle
+  tags:
+    - oracle_config
+
