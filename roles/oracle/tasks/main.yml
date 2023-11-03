@@ -9,10 +9,8 @@
       tags:
         - iscsi_config        
         - ora_host_lun_hex
-        - ora_bin_partition
         - ora_multipath_conf
-        - ora_bin_format
-        - ora_u01_owner_perm
+        - ora_bin_config
         - storage_config
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -24,10 +22,18 @@
       tags:
         - ora_dirs
         - ora_unpack_grid_archive
-        - ora_grid_setup
+        - ora_root_setup
         - ora_data_lun_init
-        - software_only_install
-        - gen_db_install_rsp
+        - ora_cvuqdisk
+        - ora_unset_root_setup
+        - ora_update_opatch
+        - ora_grid_patch
+        - ora_grid_install_rsp
+        - ora_set_distid
+        - ora_grid_install
+        - ora_grid_root
+        - ora_grid_configtool
+        - ora_grid_infra
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Create Oracle listener using netca configuration utility

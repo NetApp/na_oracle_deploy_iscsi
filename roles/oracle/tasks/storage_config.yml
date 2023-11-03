@@ -82,32 +82,31 @@
       tags:
         - ora_multipath_conf
 
-    - name: Convert lun serial number to hex
-      ansible.builtin.shell: "echo '{{ ora_biny_sn }}' | tr -d '\n' | xxd -ps"
-      become: true
-      register: binhex
-      tags:
-        - ora_bin_partition
-
     - name: Partion DB binary luns
       community.general.parted:
-        device: "/dev/mapper/{{ vendor_id }}{{ binhex.stdout }}"
+        device: "/dev/mapper/{{ item.lun_name }}"
         number: 1
         part_type: primary
         state: present
         align: optimal
       become: true
+      with_items:
+        - '{{ biny_lun_name_hex }}'
+      when: "inventory_hostname in item.lun_name"
       tags:
-        - ora_bin_partition 
+        - ora_bin_config
 
     - name: Format DB binary lun with xfs file system
       community.general.filesystem:
         fstype: xfs
-        dev: "/dev/mapper/{{ vendor_id }}{{ binhex.stdout }}p1"
+        dev: "/dev/mapper/{{ item.lun_name }}p1"
         force: yes
       become: true
+      with_items:
+        - '{{ biny_lun_name_hex }}'
+      when: "inventory_hostname in item.lun_name"
       tags:
-        - ora_bin_format
+        - ora_bin_config
  
     - name: Create mount point for Oracle binary directory
       ansible.builtin.file:
@@ -115,17 +114,20 @@
         path: '{{ mount_point_biny }}'
       become: true
       tags:
-        - ora_bin_mount_point
+        - ora_bin_config
  
     - name: Mount Oracle binary directory
       ansible.builtin.mount:
         path: '{{ mount_point_biny }}'
-        src: "/dev/mapper/{{ vendor_id }}{{ binhex.stdout }}p1"
+        src: "/dev/mapper/{{ item.lun_name }}p1"
         fstype: xfs
         state: mounted
       become: true
+      with_items:
+        - '{{ biny_lun_name_hex }}'
+      when: "inventory_hostname in item.lun_name"
       tags:
-        - ora_mount_bin
+        - ora_bin_config
 
     - name: Change mount point ownership to oracle user and set permission
       ansible.builtin.file:
@@ -135,6 +137,6 @@
         mode: 0775
       become: true
       tags:
-        - ora_u01_owner_perm
+        - ora_bin_config
   tags:
     - storage_config

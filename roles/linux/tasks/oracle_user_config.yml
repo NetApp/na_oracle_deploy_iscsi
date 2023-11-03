@@ -1,0 +1,16 @@
+---
+- block:
+    - name: Add sysasm group
+      ansible.builtin.group:
+        name: '{{ sysasm }}'
+        state: present
+      become: true
+
+    - name: Update oracle user with sysasm group 
+      ansible.builtin.user:
+        name: '{{ oracle_user }}'
+        groups: '{{ sysasm }}'
+        append: yes
+      become: true
+  tags:
+    - user_config

@@ -32,6 +32,7 @@ oracle_user: oracle
 oracle_install_group: oinstall
 oracle_data: +DATA
 oracle_reco: +LOGS
+sysasm: asm
 
 # Oracle db log mode: true or false
 log_archive_mode: true

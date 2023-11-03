@@ -9,9 +9,11 @@ ora_version: 19c
 ora_version_num: 19
 
 # Installation folder
-installation_folder: '{{ oracle_home }}'
+grid_install_folder: '{{ grid_home }}'
+db_install_folder: '{{ oracle_home }}'
 installer_dir: /tmp/archive
-db_patch: /tmp/archive/31281355
+grid_patch: /tmp/archive/34762026
+db_patch: /tmp/archive/34765931
 installer_archives:
   - "LINUX.X64_193000_grid_home.zip"
   - "p34762026_190000_Linux-x86-64.zip"
