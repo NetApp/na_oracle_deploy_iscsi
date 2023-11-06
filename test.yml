@@ -1,9 +1,0 @@
----
-- hosts: localhost
-  vars:
-    fruit: [ apple, banana, orange, grapes ]
-  tasks:
-  - name: loop through the 'fruit' list
-    debug: 
-      msg: "{{ item }}"
-    loop: "{{ fruit }}"

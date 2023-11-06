@@ -7,7 +7,7 @@
 - block:
     - name: Generate a target dbca.rsp file at template dest to work around 'invalid selinux context' issue
       file:
-        path: "{{ installation_folder }}/dbca.rsp"
+        path: "{{ installer_dir }}/dbca.{{ ora_version }}.rsp"
         state: touch
       become: true
       become_user: '{{ oracle_user }}'
@@ -17,14 +17,14 @@
     - name: Generate response file for dbca for single instance Oracle setup
       template:
         src: "dbca.rsp.{{ ora_version }}"
-        dest: "{{ installation_folder }}/dbca.rsp"
+        dest: "{{ installer_dir }}/dbca.{{ ora_version }}.rsp"
       become: true
       become_user: '{{ oracle_user }}'
       tags:
         - gen_dbca_rsp
 
     - name: Create database for single Oracle instance
-      command: "{{ oracle_home }}/bin/dbca -silent -createDatabase -responseFile {{ installation_folder }}/dbca.rsp"
+      command: "{{ oracle_home }}/bin/dbca -silent -createDatabase -responseFile {{ installer_dir }}/dbca.{{ ora_version }}.rsp"
       become: true
       become_user: '{{ oracle_user }}'
   tags:

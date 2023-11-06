@@ -14,11 +14,11 @@
         - storage_config
 
 # ----------------------------------------------------------------------------------------------------------------------
-# DB software only installation tasks block
-# Execute 19.3 base install and applied 19.8 patch in single installation
+# Grid infrastructure installation tasks block
+# Execute 19.3 base install and applied 19.18 patch in single installation
 # ----------------------------------------------------------------------------------------------------------------------
-    - name: Oracle software only install
-      include_tasks: oracle_install.yml
+    - name: grid infrastructure install
+      include_tasks: grid_install.yml
       tags:
         - ora_dirs
         - ora_unpack_grid_archive
@@ -26,24 +26,32 @@
         - ora_data_lun_init
         - ora_cvuqdisk
         - ora_unset_root_setup
-        - ora_update_opatch
+        - ora_update_grid_opatch
         - ora_grid_patch
         - ora_grid_install_rsp
-        - ora_set_distid
+        - ora_set_grid_distid
         - ora_grid_install
         - ora_grid_root
         - ora_grid_configtool
+        - ora_logs_diskgroup
         - ora_grid_infra
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Create Oracle listener using netca configuration utility
-# Create a custome listener identified by instance name and a specific port
+# DB software only installation tasks block
+# Execute 19.3 base install and applied 19.18 patch in single installation
 # ----------------------------------------------------------------------------------------------------------------------
-    - name: Create Oracle listener
-      include_tasks: create_listener.yml
+    - name: Oracle software only install
+      include_tasks: oracle_install.yml
       tags:
-        - create_listener
-        - gen_netca_rsp
+        - ora_db_home
+        - ora_unpack_db_archive
+        - ora_update_db_opatch
+        - ora_db_patch
+        - ora_db_install_rsp
+        - ora_set_db_distid
+        - ora_db_install
+        - ora_db_root
+        - ora_db_software
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Create Oracle database instance from template using dbca utility
@@ -52,8 +60,8 @@
     - name: Create Oracle database
       include_tasks: create_database.yml
       tags:
-        - create_database
         - gen_dbca_rsp
+        - create_database
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Configure oracle user environment to set SID, ORACLE_HOME, PATH
@@ -81,13 +89,3 @@
       include_tasks: enable_archive_mode.yml
       tags:
         - enable_archive_mode
-
-# ----------------------------------------------------------------------------------------------------------------------
-# Configure to automatically shutdown Oracle database instances and listeners when OS is rebooted.
-# Configure to automatically startup Oracle database instances and listeners when OS is rebooted.
-# ----------------------------------------------------------------------------------------------------------------------
-    - name: Enable DB auto startup and shutdown between OS reboot
-      include_tasks: enable_db_start_shut.yml
-      tags:
-        - enable_db_start_shut
-        - ora_update_oratab

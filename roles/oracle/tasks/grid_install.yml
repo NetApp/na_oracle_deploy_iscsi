@@ -1,0 +1,196 @@
+---
+# ----------------------------------------------------------------------------------------------------------------------
+# DB software only installation tasks block
+# Execute 19.3 base installer and applied 19.8 patch in single installation
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Create Oracle base directory
+      ansible.builtin.file:
+        state: directory
+        path: '{{ oracle_base }}'
+        owner: '{{ oracle_user }}'
+        group: '{{ oracle_install_group }}'
+      become: true
+      tags:
+        - ora_dirs
+
+    - name: Create Oracle inventory directory
+      ansible.builtin.file:
+        state: directory
+        path: '{{ oracle_invt }}'
+        owner: '{{ oracle_user }}'
+        group: '{{ oracle_install_group }}'
+      become: true
+      tags:
+        - ora_dirs
+
+    - name: Change ora directory permission
+      ansible.builtin.file:
+        state: directory
+        path: '{{ oracle_root }}'
+        mode: 0775
+        recurse: yes
+      become: true
+      tags:
+        - ora_dirs
+
+    - name: Create folder for Oracle grid installation files
+      ansible.builtin.file:
+        state: directory
+        path: '{{ grid_home }}'
+        owner: '{{ oracle_user }}'
+        group: '{{ oracle_install_group }}'
+      become: true
+      tags:
+        - ora_dirs
+
+    - name: Unpack Oracle 19c grid installer files
+      ansible.builtin.unarchive:
+        src: "{{ installer_dir }}/{{ installer_archives[0] }}"
+        dest: "{{ grid_home }}/"
+        remote_src: yes
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_unpack_grid_archive
+
+    - name: Set ORACLE_HOME and ORACLE_BASE for root user
+      ansible.builtin.lineinfile:
+        dest: "/root/.bash_profile"
+        line: "export ORACLE_BASE=/tmp; export ORACLE_HOME={{ grid_home }};PATH=$PATH:$ORACLE_HOME/bin"
+      become: true
+      tags:
+        - ora_root_setup
+
+    - name: Initailize ASM data/logs DG disks
+      ansible.builtin.command: "{{ grid_home }}/bin/asmcmd afd_label {{ item.lun_name }} /dev/mapper/{{ item.lun_name }} --init" 
+      with_items:
+        - '{{  data_lun_name_hex }}'
+        - '{{  logs_lun_name_hex }}'
+      become: true
+      become_flags: "-i"
+      when: "inventory_hostname in item.lun_name"
+      tags:
+        - ora_data_lun_init
+
+    - name: Install cvuqdisk-1.0.10-1.rpm
+      ansible.builtin.yum:
+        name: "/u01/app/oracle/product/19/grid/cv/rpm/cvuqdisk-1.0.10-1.rpm"
+        state: present
+        disable_gpg_check: true
+      become: true
+      tags:
+        - ora_cvuqdisk
+
+    - name: Remove ORACLE_HOME and ORACLE_BASE for root user
+      ansible.builtin.lineinfile:
+        dest: "/root/.bash_profile"
+        line: "export ORACLE_BASE=/tmp; export ORACLE_HOME={{ grid_home }};PATH=$PATH:$ORACLE_HOME/bin"
+        state: absent
+      become: true
+      tags:
+        - ora_unset_root_setup
+
+    - name: Delete existing OPatch directory in oracle home
+      ansible.builtin.file:
+        path: "{{ grid_home }}/OPatch"
+        state: absent
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_update_grid_opatch
+
+    - name: Extract current version of OPatch files - p6880880
+      ansible.builtin.unarchive:
+        src: "{{ installer_dir }}/{{ installer_archives[4] }}"
+        dest: "{{ grid_home }}/"
+        remote_src: yes
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_update_grid_opatch
+     
+    - name: Unpack DB 19.18 RU patch files
+      ansible.builtin.unarchive:
+        src: "{{ installer_dir }}/{{ installer_archives[1] }}"
+        dest: "{{ installer_dir }}/"
+        remote_src: yes
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_grid_patch
+
+    - name: Generate a target file at template dest to work around 'invalid selinux context' issue
+      file:
+        path: "{{ installer_dir }}/gridsetup.rsp"
+        state: touch
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_grid_install_rsp
+
+    - name: Generate the response file for software only installation
+      ansible.builtin.template:
+        src: "grid_install.rsp.{{ ora_version }}"
+        dest: "{{ installer_dir }}/gridsetup.rsp"
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_grid_install_rsp
+
+    - name: Set ASSUME_DISTID to OL7
+      ansible.builtin.replace:
+        path: "{{ grid_home }}/cv/admin/cvu_config"
+        regexp: '#CV_ASSUME_DISTID=OEL5'
+        replace: 'CV_ASSUME_DISTID=OL7'
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_set_grid_distid
+   
+    - name: Install grid infrastructure software 19c
+      when: ora_version == "19c"
+      command: "{{ grid_install_folder}}/gridSetup.sh -applyRU {{grid_patch}} -silent -responseFile {{ installer_dir }}/gridsetup.rsp"
+      become: true
+      become_user: '{{ oracle_user }}'
+      ignore_errors: yes
+      tags:
+        - ora_grid_install
+
+    - name: Execute Inventory root command
+      command: "{{ inventory_location }}/orainstRoot.sh"
+      become: true
+      tags:
+        - ora_grid_root
+
+    - name: Execute DB home root command
+      command: "{{ grid_home }}/root.sh"
+      become: true
+      tags:
+        - ora_grid_root
+
+    - name: Restart multipath
+      ansible.builtin.service:
+        name: multipathd
+        state: restarted
+      become: true
+      tags:
+        - ora_grid_configtool
+
+    - name: Execute configuration tool to complete grid installation
+      when: ora_version == "19c"
+      command: "{{ grid_install_folder }}/gridSetup.sh -executeConfigTools -responseFile {{ installer_dir }}/gridsetup.rsp -silent"
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_grid_configtool
+
+    - name: Create +LOGS diskgroup
+      command: "{{ grid_install_folder }}/bin/asmca -silent -sysAsmPassword {{ initial_pwd_all }} -asmsnmpPassword {{ initial_pwd_all }} -createDiskGroup -diskGroupName LOGS -disk 'AFD:*logs*' -redundancy EXTERNAL -au_size 4"
+      become: true
+      become_user: '{{ oracle_user }}'
+      tags:
+        - ora_logs_diskgroup
+
+  tags:
+    - ora_grid_infra

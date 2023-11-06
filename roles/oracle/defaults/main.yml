@@ -39,7 +39,6 @@ osracdba_group: dba
 db_instance: SI 
 db_type: MULTIPURPOSE
 db_template: General_Purpose.dbc
-storage_type: FS
 
 sys_pwd: '{{ initial_pwd_all }}'
 system_pwd: '{{ initial_pwd_all }}'
@@ -47,14 +46,19 @@ pdbadmin_pwd: '{{ initial_pwd_all }}'
 dbsnmp_pwd: '{{ initial_pwd_all }}'
 
 global_dbname: '{{ oracle_sid }}.{{ db_domain }}'
-container_db: false
-pdb_local_undo:
+container_db: true
+pdb_local_undo: true
 character_set: AL32UTF8
 nl_character_set: AL16UTF16
 auto_mem_mgmt: false
 example_schema: false
 db_mgmt_option: DEFAULT
+storage_type: ASM
 data_location: '{{ oracle_data }}'
 recovery_location: '{{ oracle_reco }}'
 dbca_rsp: 'dbca.rsp.{{ ora_version }}'
 netca_rsp: 'netca.rsp.{{ ora_version }}'
+
+em_configuration: DBEXPRESS
+em_express_port: 5500
+listener_name: LISTENER
