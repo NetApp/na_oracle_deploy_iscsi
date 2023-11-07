@@ -1,16 +1,27 @@
 ---
 - block:
-    - name: Add sysasm group
+    - name: Create grid user groups
       ansible.builtin.group:
-        name: '{{ sysasm }}'
+        name: '{{ item }}'
         state: present
       become: true
+      with_items:
+        - '{{ grid_user_groups }}'
+      tags:
+        - grid_user_groups
 
-    - name: Update oracle user with sysasm group 
+    - name: Create gid user with required groups
       ansible.builtin.user:
-        name: '{{ oracle_user }}'
-        groups: '{{ sysasm }}'
+        name: '{{ grid_user }}'
+        group: '{{ oracle_install_group }}'
+        groups: '{{ item }}'
         append: yes
+        state: present
       become: true
+      with_items:
+        - '{{ grid_user_groups }}'
+      tags:
+        - grid_user
+ 
   tags:
     - user_config

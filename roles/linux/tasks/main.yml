@@ -111,9 +111,9 @@
         - add_swap
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Update Oracle user with asm group
+# Create grid user with required groups
 # ----------------------------------------------------------------------------------------------------------------------
-    - name:  Add asm group to oracle user id
+    - name:  Create grid groups and user 
       include_tasks: oracle_user_config.yml
       tags:
         - user_config

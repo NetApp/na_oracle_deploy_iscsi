@@ -48,14 +48,14 @@
       tags:
         - on-prem_config_svm
 
-    - name: Create the load-sharing mirror volumes for the root volume
+    - name: Create the load-sharing mirror root volumes for Oracle SVM
       na_ontap_volume: 
         hostname: '{{ inventory_hostname }}' 
         username: '{{ username }}' 
         password: '{{ password }}' 
         state: present 
         vserver: '{{ svm_name }}' 
-        name: '{{ item.1.ora_mirror_volume }}'
+        name: '{{ item.1.ora_root_volume }}'
         aggregate_name: '{{ item.0 }}' 
         size: 1 
         type: DP 
@@ -65,10 +65,64 @@
       with_together:
         - '{{ data_aggregates }}'
         - '{{ ora_mirror_volumes }}'
+      ignore_errors: yes
+      tags:
+        - on-prem_mirror_rootvol
+ 
+    - name: Create a job schedule for the snapmirror of root volume
+      na_ontap_job_schedule: 
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}' 
+        password: '{{ password }}' 
+        state: present 
+        name: '{{item.job_name}}' 
+        job_minutes: '{{item.job_minutes}}' 
+        use_rest: auto
+        https: true 
+        validate_certs: false
+      with_items:
+        - '{{ job_schedule }}'
       tags:
         - on-prem_mirror_rootvol
 
-    - name: Create LIF for Oracle SVM management
+#   - name: Create the root volume SnapMirror relationships
+#      na_ontap_snapmirror:
+#        hostname: '{{ inventory_hostname }}'
+#        username: '{{ username }}'
+#        password: '{{ password }}'
+#        state: present
+#        source_volume: "{{ svm_name }}_root"
+#        destination_volume: "{{ item.ora_root_volume }}"
+#        source_vserver: "{{ svm_name }}"
+#        destination_vserver: "{{ svm_name }}"
+#        relationship_type: load_sharing
+#        schedule: '{{ job_schedule.0.job_name }}'
+#        use_rest: auto
+#        https: true
+#        validate_certs: false
+#      with_items:
+#        - '{{ ora_root_volumes }}'
+#      ignore_errors: yes
+#      tags:
+#        - on-prem_mirror_rootvol
+
+#    - name: Initialize the mirroring relationship
+#      na_ontap_snapmirror:
+#        hostname: "{{ inventory_hostname }}"
+#        username: "{{ username }}"
+#        password: "{{ password }}"
+#        state: present
+#        source_path: "{{ svm_name }}:{{ svm_name }}_root }}"
+#        destination_path: "{{ svm_name }}:{{ item.ora_root_volume }}"
+#        use_rest: auto
+#        https: true
+#        validate_certs: false
+#      with_items:
+#        - "{{ ora_root_volumes }}"
+#      tags:
+#        - on-prem_mirror_rootvol
+
+    - name: Create lif for Oracle SVM management
       na_ontap_interface:
         hostname: '{{ inventory_hostname }}' 
         username: '{{ username }}' 
@@ -395,7 +449,6 @@
         - '{{ ora_luns_data2 }}'
       tags:
         - on-prem_ora_map_data
-
 
   tags:
     - on-prem_ontap_config

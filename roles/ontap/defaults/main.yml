@@ -21,13 +21,14 @@ svm_name: oracle_svm
 # Protocol
 data_protocol: iscsi
 
-# SVM mgmt port
-svm_mgmt_port: e0m
+# Root volume snapmirror job schedule
+job_schedule:
+  - {job_name: sm_15min, job_minutes: 15}
 
 # Create root mirror volumes for oracle SVM
-ora_mirror_volumes:
-  - {ora_mirror_volume: '{{ svm_name }}_m01'}
-  - {ora_mirror_volume: '{{ svm_name }}_m02'}
+ora_root_volumes:
+  - {ora_root_volume: '{{ svm_name }}_m01'}
+  - {ora_root_volume: '{{ svm_name }}_m02'}
 
 # Default DB volumes and luns layout
 ora_vols_bilog:

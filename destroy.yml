@@ -1,5 +1,20 @@
 ---
-# Delete database volumes to purge fsx file system
+# Remove Oracle environment from DB server
+- name: Shudown and remove Oracle resources on DB server
+  hosts: oracle
+  gather_facts: False
+  vars_files:
+    - roles/linux/defaults/main.yml
+    - roles/oracle/defaults/main.yml
+  tasks:
+    - name: Call Oracle decommision tasks block
+      include_role:
+        name: linux
+        tasks_from: ora_decommission.yml
+  tags:
+    - ora_remove
+
+# Set ONTAP facts for volumes/luns
 - name: Delete all database volumes
   collections:
     - netapp.ontap
@@ -9,12 +24,12 @@
   vars_files:
     - roles/ontap/defaults/main.yml
   tasks:
-    - name: Call gather_infor tasks block
+    - name: Call set fact tasks block
       include_role:
         name: ontap
-        tasks_from: gather_info.yml
+        tasks_from: on-prem_set_fact.yml
   tags:
-    - vol_delete
+    - ontap_delete
 
 - name: Delete all database volumes
   collections:
@@ -30,4 +45,4 @@
         name: ontap 
         tasks_from: vol_delete.yml
   tags:
-    - vol_delete
+    - ontap_delete

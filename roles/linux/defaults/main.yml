@@ -10,7 +10,6 @@ preinstall_rpm: oracle-database-preinstall-19c
 hugepages_nr:
 
 iscsi_replacement_timeout: 5
-iqn: []
 
 # Required if NetApp SnapCenter is to be deployed to protect database
 java_version: java-1.8.0-openjdk.x86_64
@@ -19,8 +18,7 @@ java_version: java-1.8.0-openjdk.x86_64
 vendor_id: 3600a0980
 
 # Add swap to DB server when no swap is detected - number of blocks based on swap size divided by 128m, max 128
-swap_blocks: 64 
-
+swap_blocks: 88
 
 # Oracle binary installed in mount point /u01
 # Oracle storage based on storage type: ASM  [ oracle_base: /u01/app/oracle, data: dg +DATA,         logs: dg +LOGS ]; 
@@ -28,11 +26,18 @@ mount_point_biny: /u01
 oracle_root: /u01/app
 oracle_base: /u01/app/oracle
 oracle_invt: /u01/app/oraInventory
-oracle_user: oracle
-oracle_install_group: oinstall
 oracle_data: +DATA
 oracle_reco: +LOGS
-sysasm: asm
+
+oracle_user: oracle
+oracle_install_group: oinstall
+grid_user: grid
+grid_user_groups:
+  - asmdba
+  - asmoper
+  - asmadmin
+  - dba
+  - racdba
 
 # Oracle db log mode: true or false
 log_archive_mode: true

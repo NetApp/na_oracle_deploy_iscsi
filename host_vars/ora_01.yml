@@ -1,10 +1,5 @@
 # User configurable Oracle host specific parameters
 
-# Dedicate storage IP addresses ( for on-prem deployment )
-iscsi_ips:
-  - 10.61.180.24
-  - 10.61.180.29
-
 # Database SID. By default, a container DB is created with 3 PDBs within the CDB
 oracle_sid: NTAP1
 

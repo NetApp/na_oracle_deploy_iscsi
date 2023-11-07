@@ -1,0 +1,81 @@
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+# Stop all Oracle resources to commence env decommission process
+# Shutdown all database and crs HA resources
+# ----------------------------------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------------------------------
+- block:
+    - name: Execute crs stop all resources on oracle host
+      command: "{{ grid_install_folder }}/bin/crsctl stop res -all"
+      become: true
+      become_user: '{{ oracle_user }}'
+      ignore_errors: yes
+      tags:
+        - stop_crs_resources
+
+    - name: Stop HA service on oracle host
+      command: "{{ grid_install_folder }}/bin/crsctl stop has"
+      become: true
+      become_user: '{{ oracle_user }}'
+      ignore_errors: yes
+      tags:
+        - stop_crs_has
+
+    - name: Unmount Oracle binary directory
+      command: "umount -lf /u01"
+      become: true
+      ignore_errors: yes
+      tags:
+        - umount_bin
+
+    - name: Remove mount point in /etc/fstab
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        line: "/dev/mapper/{{ inventory_hostname }}_biny_01p1 /u01 xfs defaults 0 0"
+        state: absent
+      become: true
+      tags:
+        - remove_mount
+
+    - name: Stop iSCSI, multipath service
+      ansible.builtin.service:
+        name: '{{ item }}'
+        state: stopped
+        enabled: no
+      become: true
+      loop:
+        - multipathd
+        - iscsid
+      ignore_errors: yes
+      tags:
+        - stop_storage_svcs
+ 
+    - name: Remove iSCSI, multipath
+      ansible.builtin.yum:
+        name:
+          - iscsi-initiator-utils
+          - sg3_utils
+          - device-mapper-multipath
+        state: absent
+      become: true
+      tags:
+        - remove_iscsi_utils
+ 
+    - name: Clean up oracle dir in root drive
+      ansible.builtin.file:
+        path: /etc/oracle
+        state: absent
+      become: true
+
+    - name: Clean up oracle files in root drive
+      ansible.builtin.file:
+        path: '/etc/{{ item }}'
+        state: absent
+      become: true
+      loop:
+        - oratab
+        - oraInst.loc
+        - oracleafd.conf
+
+  tags:
+    - remove_ora_env

@@ -18,6 +18,7 @@
     - ora_multipath_conf
     - ora_bin_config
     - ora_data_lun_init
+    - storage_config
 
 - name: Oracle installation and configuration
   hosts: oracle

@@ -1,28 +1,370 @@
 ---
 - block:
-    - name: Remove FlexVols for DB server with iscsi
+    - name: Unmap binary, logs luns to respective initiators groups for Oracle hosts
+      na_ontap_lun_map:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ svm_name }}'
+        initiator_group_name: '{{ item.0 }}'
+        path: "/vol/{{ item.0 }}_{{ item.1.vol_name }}/{{ item.0}}_{{ item.1.lun_name }}"
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_bilog }}'
+      tags:
+        - on-prem_ora_map_bilog
+
+    - name: Unmap Oracle data1 luns to respective initiators groups for Oracle hosts
+      na_ontap_lun_map:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent 
+        vserver: '{{ svm_name }}'
+        initiator_group_name: '{{ item.0 }}'
+        path: "/vol/{{ item.0 }}_{{ item.1.vol_name }}/{{ item.0}}_{{ item.1.lun_name }}"
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data1 }}'
+      tags:
+        - on-prem_ora_map_data
+
+    - name: Unmap Oracle data2 luns to respective initiators groups for Oracle hosts
+      na_ontap_lun_map:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ svm_name }}'
+        initiator_group_name: '{{ item.0 }}'
+        path: "/vol/{{ item.0 }}_{{ item.1.vol_name }}/{{ item.0}}_{{ item.1.lun_name }}"
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data2 }}'
+      tags:
+        - on-prem_ora_map_data
+ 
+    - name: Delete the luns in Oracle binary and logs volumes on node1
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent 
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: true
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - '{{ odd_dbsvr }}'
+        - '{{ ora_luns_bilog }}'
+      when: odd_dbsvr != None
+      tags:
+        - on-prem_ora_luns_odd
+
+    - name: Delete the luns in Oracle binary and logs volumes on node2
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: true
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - '{{ evn_dbsvr }}'
+        - '{{ ora_luns_bilog }}'
+      when: evn_dbsvr != None
+      tags:
+        - on-prem_ora_luns_evn
+
+    - name: Delete the luns in Oracle data volumes on node1
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent 
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: false
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data1 }}'
+      tags:
+        - on-prem_ora_luns_data1
+
+    - name: Delete the luns in Oracle data volumes on node2
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: false
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data2 }}'
+      tags:
+        - on-prem_ora_luns_data2
+
+    - name: Delete binary and logs volumes on node1 for odd indexed server in hosts file
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent 
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        aggregate_name: '{{ data_aggregates[0] }}'
+        size: '{{ item.1.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - '{{ odd_dbsvr }}'
+        - '{{ ora_vols_bilog }}'
+      when: odd_dbsvr != None
+      tags:
+        - on-prem_ora_vols_odd
+
+    - name: Delete binary and logs volumes on node2 for even indexed server in hosts file
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent 
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        aggregate_name: '{{ data_aggregates[1] }}'
+        size: '{{ item.1.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - '{{ evn_dbsvr }}'
+        - '{{ ora_vols_bilog }}'
+      when: evn_dbsvr != None
+      tags:
+        - on-prem_ora_vols_evn
+
+    - name: Delete data volumes for all oracle servers in hosts file on node1
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent 
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        aggregate_name: '{{ data_aggregates[0] }}'
+        size: '{{ item.1.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_vols_data1 }}'
+      tags:
+        - on-prem_ora_vols_data1
+
+    - name: Delete data volumes for all oracle servers in hosts file on node2
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent 
+        vserver: '{{ svm_name }}'
+        name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        aggregate_name: '{{ data_aggregates[1] }}'
+        size: '{{ item.1.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_vols_data2 }}'
+      tags:
+        - on-prem_ora_vols_data2
+
+    - name: Delete the load-sharing mirror volumes for the root volume
       na_ontap_volume:
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'
         password: '{{ password }}'
         state: absent
-        vserver: '{{ fsx_svm_name }}'
-        aggregate_name: '{{ aggr_name }}'
-        name: '{{ item.vol_name }}'
-        size: '{{ item.vol_size }}'
-        is_online: True
-        space_guarantee: none
-        percent_snapshot_space: 0
+        vserver: '{{ svm_name }}'
+        name: '{{ item.1.ora_mirror_volume }}'
+        aggregate_name: '{{ item.0 }}'
+        size: 1
+        type: DP
+        use_rest: auto
         https: true
         validate_certs: false
-        volume_security_style: '{{ security_style }}'
-        snapshot_policy: '{{ snapshot_policy }}'
-        snapshot_auto_delete:
-          state: "on"
-          delete_order: '{{ snapshot_delete }}'
-        tiering_policy: '{{ tiering_policy }}'
-        use_rest: auto
-      with_items:
-        - '{{ fsx_vols_iscsi }}'
+      with_together:
+        - '{{ data_aggregates }}'
+        - '{{ ora_mirror_volumes }}'
+      ignore_errors: yes
       tags:
-        - delete_vols
+        - on-prem_mirror_rootvol
+
+    - name: Delete lif for Oracle SVM management
+      na_ontap_interface:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ svm_name }}'
+        role: data
+        protocols: none
+        home_node: '{{ cluster_nodes[0] }}'
+        home_port: "a0a-{{ item.vlan_id }}"
+        address: '{{ item.address }}'
+        netmask: '{{ item.netmask }}'
+        interface_name: '{{ item.name }}'
+        admin_status: up
+        failover_policy: broadcast-domain-wide
+        firewall_policy: mgmt
+        is_auto_revert: true
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_items:
+      - '{{ ora_iscsi_lif_mgmt }}'
+      tags:
+        - on-prem_svm_mgmt_lif
+
+    - name: Delete lifs on ONTAP cluster node1 for iSCSI data access
+      na_ontap_interface:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ svm_name }}'
+        role: data
+        protocols: '{{ data_protocol }}'
+        home_node: '{{ cluster_nodes[0] }}'
+        home_port: "a0a-{{ item.vlan_id }}"
+        address: '{{ item.address }}'
+        netmask: '{{ item.netmask }}'
+        interface_name: '{{ item.name }}'
+        admin_status: up
+        failover_policy: disabled
+        firewall_policy: data
+        is_auto_revert: false
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_items:
+        - '{{ ora_iscsi_lifs_node1 }}'
+      tags:
+        - on-prem_svm_data_lif1
+
+    - name: Delete lifs on ONTAP cluster node2 for iSCSI data access
+      na_ontap_interface:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ svm_name }}'
+        role: data
+        protocols: '{{ data_protocol }}'
+        home_node: '{{ cluster_nodes[1] }}'
+        home_port: "a0a-{{ item.vlan_id }}"
+        address: '{{ item.address }}'
+        netmask: '{{ item.netmask }}'
+        interface_name: '{{ item.name }}'
+        admin_status: up
+        failover_policy: disabled
+        firewall_policy: data
+        is_auto_revert: false
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_items:
+        - '{{ ora_iscsi_lifs_node2 }}'
+      tags:
+        - on-prem_svm_data_lif2
+
+    - name: Delete the Oracle initiators groups
+      na_ontap_igroup:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ svm_name }}'
+        initiator: '{{ item.1 }}'
+        ostype: '{{ os_type }}'
+        initiator_group_type: '{{ data_protocol }}'
+        name: '{{ item.0 }}'
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_together:
+        - "{{ groups['oracle'] }}"
+        - '{{ host_iqns }}'
+      tags:
+        - on-prem_ora_igroup
+
+    - name: Delete Oracle data SVM with iSCSI
+      na_ontap_svm:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        name: '{{ svm_name }}'
+        root_volume: "{{ svm_name }}_root"
+        root_volume_aggregate: '{{ data_aggregates[0] }}'
+        root_volume_security_style: unix
+        allowed_protocols: '{{ data_protocol }}'
+        use_rest: auto
+        https: true
+        validate_certs: false
+      tags:
+        - on-prem_config_svm
+
+
+

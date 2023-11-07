@@ -1,10 +1,5 @@
 # User configurable Oracle host specific parameters
 
-# Dedicate storage IP addresses ( for on-prem deployment )
-iscsi_ips:
-  - 10.61.180.30
-  - 10.61.180.31
-
 # Number of pluggable database per container instance identified by sid
 oracle_sid: NTAP2
 
