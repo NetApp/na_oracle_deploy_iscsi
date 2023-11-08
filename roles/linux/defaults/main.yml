@@ -31,13 +31,10 @@ oracle_reco: +LOGS
 
 oracle_user: oracle
 oracle_install_group: oinstall
-grid_user: grid
 grid_user_groups:
   - asmdba
   - asmoper
   - asmadmin
-  - dba
-  - racdba
 
 # Oracle db log mode: true or false
 log_archive_mode: true

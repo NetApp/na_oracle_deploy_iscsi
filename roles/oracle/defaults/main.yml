@@ -6,7 +6,7 @@
 # Set Oracle version
 ora_version: 19c
 # Set Oracle version number for Oracle home directory
-ora_version_num: 19
+ora_version_num: 19.0.0
 
 # Installation folder
 grid_install_folder: '{{ grid_home }}'
@@ -33,6 +33,9 @@ osbackupdba_group: oper
 osdgdba_group: dba
 oskmdba_group: dba
 osracdba_group: dba
+asmdba_group: asmdba
+asmoper_group: asmoper
+asmsys_group: asmadmin
 
 # DB options
 # Number of instance: [ SI - single instance | RAC - multiple instance ]
@@ -56,8 +59,6 @@ db_mgmt_option: DEFAULT
 storage_type: ASM
 data_location: '{{ oracle_data }}'
 recovery_location: '{{ oracle_reco }}'
-dbca_rsp: 'dbca.rsp.{{ ora_version }}'
-netca_rsp: 'netca.rsp.{{ ora_version }}'
 
 em_configuration: DBEXPRESS
 em_express_port: 5500

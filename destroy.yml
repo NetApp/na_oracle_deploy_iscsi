@@ -43,6 +43,6 @@
     - name: Call delete DB volumes tasks block
       include_role:
         name: ontap 
-        tasks_from: vol_delete.yml
+        tasks_from: on-prem_purge.yml
   tags:
     - ontap_delete

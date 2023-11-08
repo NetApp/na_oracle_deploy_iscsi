@@ -19,6 +19,7 @@
     - ora_bin_config
     - ora_data_lun_init
     - storage_config
+    - ora_grid_infra
 
 - name: Oracle installation and configuration
   hosts: oracle

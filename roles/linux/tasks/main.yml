@@ -106,7 +106,7 @@
 # Add swap space to DB server when deploy Oracle to cloud platform
 # ----------------------------------------------------------------------------------------------------------------------
     - name:  Add swap space to DB server if none exist
-      include_tasks: add_swap_ec2.yml
+      include_tasks: add_swap.yml
       tags:
         - add_swap
 
@@ -116,7 +116,7 @@
     - name:  Create grid groups and user 
       include_tasks: oracle_user_config.yml
       tags:
-        - user_config
+        - oracle_user_config
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Set facts for host such as iscsi initiator gathered from ansible facts for DB deployment

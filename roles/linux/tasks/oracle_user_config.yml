@@ -10,9 +10,9 @@
       tags:
         - grid_user_groups
 
-    - name: Create gid user with required groups
+    - name: Add grid groups to oracle user
       ansible.builtin.user:
-        name: '{{ grid_user }}'
+        name: '{{ oracle_user }}'
         group: '{{ oracle_install_group }}'
         groups: '{{ item }}'
         append: yes
@@ -21,7 +21,7 @@
       with_items:
         - '{{ grid_user_groups }}'
       tags:
-        - grid_user
+        - grid_user_groups
  
   tags:
-    - user_config
+    - oracle_user_config

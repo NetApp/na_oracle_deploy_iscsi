@@ -75,7 +75,7 @@
 
     - name: Install cvuqdisk-1.0.10-1.rpm
       ansible.builtin.yum:
-        name: "/u01/app/oracle/product/19/grid/cv/rpm/cvuqdisk-1.0.10-1.rpm"
+        name: "{{ grid_home }}/cv/rpm/cvuqdisk-1.0.10-1.rpm"
         state: present
         disable_gpg_check: true
       become: true
@@ -91,7 +91,7 @@
       tags:
         - ora_unset_root_setup
 
-    - name: Delete existing OPatch directory in oracle home
+    - name: Delete existing OPatch directory in grid home
       ansible.builtin.file:
         path: "{{ grid_home }}/OPatch"
         state: absent
@@ -132,7 +132,7 @@
     - name: Generate the response file for software only installation
       ansible.builtin.template:
         src: "grid_install.rsp.{{ ora_version }}"
-        dest: "{{ installer_dir }}/gridsetup.rsp"
+        dest: "{{ installer_dir }}/gridsetup.{{ ora_version }}.rsp"
       become: true
       become_user: '{{ oracle_user }}'
       tags:
@@ -148,9 +148,8 @@
       tags:
         - ora_set_grid_distid
    
-    - name: Install grid infrastructure software 19c
-      when: ora_version == "19c"
-      command: "{{ grid_install_folder}}/gridSetup.sh -applyRU {{grid_patch}} -silent -responseFile {{ installer_dir }}/gridsetup.rsp"
+    - name: Install grid infrastructure software version '{{ ora_version }}' 
+      command: "{{ grid_install_folder}}/gridSetup.sh -applyRU {{grid_patch}} -silent -responseFile {{ installer_dir }}/gridsetup.{{ ora_version }}.rsp"
       become: true
       become_user: '{{ oracle_user }}'
       ignore_errors: yes
@@ -163,9 +162,10 @@
       tags:
         - ora_grid_root
 
-    - name: Execute DB home root command
+    - name: Execute DB home root command - ignore the error
       command: "{{ grid_home }}/root.sh"
       become: true
+      ignore_errors: yes
       tags:
         - ora_grid_root
 

@@ -1,9 +1,9 @@
 ---
-#Add swap space to AWS ec2 instance when ec2_instance=yes 
+# Add swap space to Oracle DB server when swap space is not detected
 - block:
     - name: Create swap file
       command: dd if=/dev/zero of=/root/swapfile bs=128M count={{ swap_blocks }}
-      when: ansible_swaptotal_mb < 1
+#      when: ansible_swaptotal_mb < 1
       become: true
       tags:
         - cre_swap_file
@@ -12,21 +12,21 @@
       ansible.builtin.file:
         path: /root/swapfile
         mode: 0600
-      when: ansible_swaptotal_mb < 1
+#      when: ansible_swaptotal_mb < 1
       become: true
       tags:
         - chmod_swap_file
 
     - name: Set up a Linux swap area
       command: mkswap /root/swapfile
-      when: ansible_swaptotal_mb < 1
+#      when: ansible_swaptotal_mb < 1
       become: true
       tags:
         - mkswap_swap_file
 
     - name: Make the swap file available
       command: swapon /root/swapfile
-      when: ansible_swaptotal_mb < 1
+#      when: ansible_swaptotal_mb < 1
       become: true
       tags:
         - swapon_swap_file
@@ -37,7 +37,7 @@
         line: /root/swapfile swap swap defaults 0 0 
         create: yes
       become: true
-      when: ansible_swaptotal_mb < 1
+ #     when: ansible_swaptotal_mb < 1
       tags:
         - upd_fstab
   tags:

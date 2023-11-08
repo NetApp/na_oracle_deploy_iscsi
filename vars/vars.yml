@@ -8,10 +8,10 @@
 ######                 Ontap env specific config variables                                             ######
 #############################################################################################################
 
-# Define the ONTAP platform: on-prem, aws_fsx, aws_cvo
+# Define the ONTAP platform: on-prem, aws_fsx, aws_cvo, etc.
 ontap_platform: on-prem
 
-# Credentials
+# ONTAP credentials
 username: "admin"
 password: "REMOVED_SECRET"
 

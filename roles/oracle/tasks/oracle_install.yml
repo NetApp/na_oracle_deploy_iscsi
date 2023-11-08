@@ -56,7 +56,7 @@
 
     - name: Generate a target file at template dest to work around 'invalid selinux context' issue
       file:
-        path: "{{ installer_dir }}/dbinstall.rsp"
+        path: "{{ installer_dir }}/dbinstall.{{ ora_version }}.rsp"
         state: touch
       become: true
       become_user: '{{ oracle_user }}'
@@ -66,7 +66,7 @@
     - name: Generate the response file for software only installation
       ansible.builtin.template:
         src: "db_install.rsp.{{ ora_version }}"
-        dest: "{{ installer_dir }}/dbinstall.rsp"
+        dest: "{{ installer_dir }}/dbinstall.{{ ora_version }}.rsp"
       become: true
       become_user: '{{ oracle_user }}'
       tags:
@@ -83,8 +83,7 @@
         - ora_set_db_distid
    
     - name: Install Oracle '{{ ora_version }}' software only
-      when: ora_version == "19c"
-      command: "{{ db_install_folder}}/runInstaller -applyRU {{db_patch}} -silent -ignorePrereqFailure -responseFile {{ installer_dir }}/dbinstall.rsp"
+      command: "{{ db_install_folder}}/runInstaller -applyRU {{db_patch}} -silent -ignorePrereqFailure -responseFile {{ installer_dir }}/dbinstall.{{ ora_version }}.rsp"
       become: true
       become_user: '{{ oracle_user }}'
       ignore_errors: yes
