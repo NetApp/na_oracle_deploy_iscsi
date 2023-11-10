@@ -120,6 +120,20 @@
       tags:
         - ora_grid_patch
 
+    - set_fact:
+        ora_data_disks: "{{ ora_data_disks | default([]) + [item.lun_name] }}"
+      with_items:
+        - "{{ data_lun_name_hex  }}"
+      tags:
+        - ora_data_disks
+        - ora_grid_install_rsp
+    
+    - debug:
+        msg:
+          '{{ ora_data_disks }}'
+      tags:
+        - ora_data_disks
+
     - name: Generate a target file at template dest to work around 'invalid selinux context' issue
       file:
         path: "{{ installer_dir }}/gridsetup.rsp"
@@ -135,6 +149,20 @@
         dest: "{{ installer_dir }}/gridsetup.{{ ora_version }}.rsp"
       become: true
       become_user: '{{ oracle_user }}'
+      tags:
+        - ora_grid_install_rsp
+
+    - name: Add ASM data disks to gridsetup.rsp file
+      ansible.builtin.lineinfile:
+        path: "{{ installer_dir }}/gridsetup.{{ ora_version }}.rsp"
+        backrefs: true
+        regexp: "^(.*oracle.install.asm.diskGroup.disks=.*)$"
+        line: '\1/dev/mapper/{{ item }},'
+      become: true
+      become_user: '{{ oracle_user }}'
+      with_items:
+        - '{{ ora_data_disks }}'
+      when: "inventory_hostname in item"
       tags:
         - ora_grid_install_rsp
 

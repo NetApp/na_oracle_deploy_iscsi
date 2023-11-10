@@ -1,0 +1,9 @@
+# User configurable Oracle host specific parameters
+
+# Database SID. By default, a container DB is created with 3 PDBs within the CDB
+oracle_sid: NTAP3
+
+# CDB is created with SGA at 75% of memory_limit, MB. Consider how many databases to be hosted on the node and 
+# how much ram to be allocated to each DB. The grand total of SGA should not exceed 75% available RAM on node.
+memory_limit: 8192
+

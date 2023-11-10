@@ -21,15 +21,6 @@ svm_name: oracle_svm
 # Protocol
 data_protocol: iscsi
 
-# Root volume snapmirror job schedule
-job_schedule:
-  - {job_name: sm_15min, job_minutes: 15}
-
-# Create root mirror volumes for oracle SVM
-ora_root_volumes:
-  - {ora_root_volume: '{{ svm_name }}_m01'}
-  - {ora_root_volume: '{{ svm_name }}_m02'}
-
 # Default DB volumes and luns layout
 ora_vols_bilog:
   - {vol_name: biny, vol_size:  50 }
@@ -53,10 +44,3 @@ ora_luns_data1:
 ora_luns_data2:
   - {vol_name: dat2, lun_name: dat2_02, lun_size: 40}
   - {vol_name: dat2, lun_name: dat2_04, lun_size: 40}
-
-
-
-
-
-
-

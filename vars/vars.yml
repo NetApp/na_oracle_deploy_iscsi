@@ -12,8 +12,8 @@
 ontap_platform: on-prem
 
 # ONTAP credentials
-username: "admin"
-password: "REMOVED_SECRET"
+username: "xxxxxxxx"
+password: "xxxxxxxx"
 
 
 ###### on-prem platform specific user defined variables ######
@@ -35,8 +35,8 @@ ora_iscsi_lifs_node2:
 #############################################################################################################
 
 # RHEL subscription to enable repo
-redhat_sub_username: acao@netapp.com	       	
-redhat_sub_password: "REMOVED_SECRET"
+redhat_sub_username: xxxxxxxx	       	
+redhat_sub_password: "xxxxxxxx"
 
 
 #############################################################################################################
@@ -47,4 +47,4 @@ redhat_sub_password: "REMOVED_SECRET"
 db_domain: solutions.netapp.com
 
 # Set initial password for all required Oracle passwords. Change them after installation.
-initial_pwd_all: REMOVED_SECRET
+initial_pwd_all: xxxxxxxx

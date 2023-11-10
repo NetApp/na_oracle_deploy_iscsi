@@ -410,7 +410,7 @@ oracle.install.asm.diskGroup.disksWithFailureGroupNames=
 #     oracle.install.asm.diskGroup.disks=\\.\ORCLDISKDATA0,\\.\ORCLDISKDATA1
 #
 #-------------------------------------------------------------------------------
-oracle.install.asm.diskGroup.disks=/dev/mapper/{{ inventory_hostname }}_dat1_01,/dev/mapper/{{ inventory_hostname }}_dat2_02,/dev/mapper/{{ inventory_hostname }}_dat1_03,/dev/mapper/{{ inventory_hostname }}_dat2_04
+oracle.install.asm.diskGroup.disks=
 
 #-------------------------------------------------------------------------------
 # List of failure groups to be marked as QUORUM.

@@ -11,5 +11,13 @@
         line: "export ORACLE_SID={{ oracle_sid }}; export ORACLE_HOME={{ oracle_home }};PATH=$PATH:$ORACLE_HOME/bin"
       become: true
       become_user: '{{ oracle_user }}'
+
+    - name: Configure oracle user env - add asm alias for setting up asm environment
+      lineinfile:
+        dest: "/home/{{ oracle_user }}/.bash_profile"
+        line: "alias asm='export ORACLE_HOME={{ grid_home }};export ORACLE_SID=+ASM;export PATH=$PATH:$ORACLE_HOME/bin'"
+      become: true
+      become_user: '{{ oracle_user }}'
+
   tags:
     - ora_env_config

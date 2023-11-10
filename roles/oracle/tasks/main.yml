@@ -30,6 +30,7 @@
         - ora_grid_patch
         - ora_grid_install_rsp
         - ora_set_grid_distid
+        - ora_data_disks
         - ora_grid_install
         - ora_grid_root
         - ora_grid_configtool

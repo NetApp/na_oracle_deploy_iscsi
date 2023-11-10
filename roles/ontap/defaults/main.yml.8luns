@@ -1,0 +1,50 @@
+---
+### ONTAP default parameters ###
+################################
+
+# CA_signed_certificates (ONLY CHANGE to 'true' IF YOU ARE USING CA SIGNED CERTIFICATES
+ca_signed_certs: false
+
+# Vol/lun attributes
+os_type: linux
+security_style: unix
+tiering_policy: "snapshot-only"
+snapshot_policy: none
+snapshot_delete: oldest_first
+
+### Oracle SVM default parameters ###
+#####################################
+
+# Oracle SVM name
+svm_name: oracle_svm
+
+# Protocol
+data_protocol: iscsi
+
+# Default DB volumes and luns layout
+ora_vols_bilog:
+  - {vol_name: biny, vol_size:  50 }
+  - {vol_name: logs, vol_size: 100 }
+
+ora_vols_data1:
+  - {vol_name: dat1, vol_size: 200 }
+
+ora_vols_data2:
+  - {vol_name: dat2, vol_size: 200 }
+
+ora_luns_bilog:
+  - {vol_name: biny, lun_name: biny_01, lun_size: 40}
+  - {vol_name: logs, lun_name: logs_01, lun_size: 40}
+  - {vol_name: logs, lun_name: logs_02, lun_size: 40}
+
+ora_luns_data1:
+  - {vol_name: dat1, lun_name: dat1_01, lun_size: 40}
+  - {vol_name: dat1, lun_name: dat1_03, lun_size: 40}
+  - {vol_name: dat1, lun_name: dat1_05, lun_size: 40}
+  - {vol_name: dat1, lun_name: dat1_07, lun_size: 40}
+
+ora_luns_data2:
+  - {vol_name: dat2, lun_name: dat2_02, lun_size: 40}
+  - {vol_name: dat2, lun_name: dat2_04, lun_size: 40}
+  - {vol_name: dat2, lun_name: dat2_06, lun_size: 40}
+  - {vol_name: dat2, lun_name: dat2_08, lun_size: 40}

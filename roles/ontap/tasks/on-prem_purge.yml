@@ -230,48 +230,6 @@
       tags:
         - on-prem_ora_vols_data2
 
-    - name: Delete the root volume SnapMirror relationships
-      na_ontap_snapmirror:
-        hostname: '{{ inventory_hostname }}'
-        username: '{{ username }}'
-        password: '{{ password }}'
-        state: absent
-        source_volume: "{{ svm_name }}_root"
-        destination_volume: "{{ item.ora_root_volume }}"
-        source_vserver: "{{ svm_name }}"
-        destination_vserver: "{{ svm_name }}"
-        relationship_type: load_sharing
-        schedule: '{{ job_schedule.0.job_name }}'
-        use_rest: auto
-        https: true
-        validate_certs: false
-      with_items:
-        - '{{ ora_root_volumes }}'
-      ignore_errors: yes
-      tags:
-        - on-prem_mirror_rootvol
-
-    - name: Delete the load-sharing mirror volumes for the root volume
-      na_ontap_volume:
-        hostname: '{{ inventory_hostname }}'
-        username: '{{ username }}'
-        password: '{{ password }}'
-        state: absent
-        vserver: '{{ svm_name }}'
-        name: '{{ item.1.ora_root_volume }}'
-        aggregate_name: '{{ item.0 }}'
-        size: 1
-        type: DP
-        use_rest: auto
-        https: true
-        validate_certs: false
-      with_together:
-        - '{{ data_aggregates }}'
-        - '{{ ora_root_volumes }}'
-      ignore_errors: yes
-      tags:
-        - on-prem_mirror_rootvol
-
     - name: Delete lif for Oracle SVM management
       na_ontap_interface:
         hostname: '{{ inventory_hostname }}'

@@ -3,15 +3,15 @@
 # Setup multipath for connection redundancy
 # ----------------------------------------------------------------------------------------------------------------------
 - block:
-    - name: Discover and connect to iscsi targets to ONTAP storage portal addresses
-      community.general.open_iscsi:
-        portal: '{{ item.address }}'
-        login: yes
-        discover: yes
+    - name: Discover iSCSI target
+      command: "iscsiadm iscsiadm --mode discovery --op update --type sendtargets --portal {{ ora_iscsi_lifs_node1[0].address }}"
       become: true
-      with_items:
-        - '{{ ora_iscsi_lifs_node1 }}'
-        - '{{ ora_iscsi_lifs_node2 }}'
+      tags:
+        - iscsi_config
+
+    - name: Connect to iSCSI targets
+      command: "iscsiadm --mode node -l all"
+      become: true
       tags:
         - iscsi_config
 
