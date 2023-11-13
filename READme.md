@@ -1,10 +1,8 @@
-na_oracle19c_deploy
-=========
+na_oracle_deploy_iscsi
+======================
 
-This is an archive of Ansible tasks used to configure a new ONTAP SVM along with provisioning the storage, and configuration for Linux for an NFS Oracle19c database deployment.
+This Ansible based automation toolkit implifies and automates Oracle database deployment on NetApp ASA with iSCSI protocol. Please refer to TR - Simplified and Automated Oracle Deployment on NetApp ASA with iSCSI for the solution details.
 
-    Automated solutions built over these tasks are available in the na_oracle19c_deploy playbook.
-    Refer to individual solutions READme.md file for instructions for use of respective solutions.
 
 License
 -------
@@ -23,131 +21,103 @@ Requirements
     xmltodict
     jmespath
 
-    ONTAP Cluster: 9.3-9.7
+    ONTAP ASA Cluster: 9.3-9.13
 
-    Oracle Linux 7/8.2
-    RHEL 7/8
+    Oracle Linux 7-8.2
+    RHEL 7-8.6
 
-Variables
----------
+Global Variables - vars.yml
+---------------------------
 
-For detailed instructions for running the playbook refer to NetAppDocs https://docs.netapp.com/us-en/netapp-solutions/ent-db/getting_started_requirements.html
+For detailed instructions for running the playbook refer to NetAppDocs:
 
-    ######################################################################
-    ###### Oracle 19c deployment user configuration variables       ######
-    ###### Consolidate all variables from ontap, linux and oracle   ######
-    ######################################################################
+    #############################################################################################################
+    ######                 Oracle 19c deployment user configuration variables                              ######
+    ######                 Consolidate all variables from ontap, linux and oracle                          ######
+    ######                 Created by AJC 10/20/2023                                                       ######
+    #############################################################################################################
 
-    ###########################################
-    ### Ontap env specific config variables ###
-    ###########################################
+    #############################################################################################################
+    ######                 Ontap env specific config variables                                             ######
+    #############################################################################################################
 
-    # CA_signed_certificates (ONLY CHANGE to 'true' IF YOU ARE USING CA SIGNED CERTIFICATES
-    ca_signed_certs: false
+    # Define the ONTAP platform: on-prem, aws_fsx, aws_cvo, etc.
+    ontap_platform: on-prem
 
-    #AWX/Tower Inventory Group name
-    hosts_group: ontap
+    # ONTAP credentials
+    username: "xxxxxxxx"
+    password: "xxxxxxxx"
 
-    # Names of the Nodes in the ONTAP Cluster
-    nodes:
-      - AFF-01
-      - AFF-02
 
-    # Storage VLANs
-    # Add additional rows for vlans as necessary
-    storage_vlans:
-      - {vlan_id: "100", name: "ORA_NFS", protocol: "NFS"}
+    ###### on-prem platform specific user defined variables ######
 
-    # Details of the Data Aggregates that need to be created
-    # If Aggregate creation takes longer, subsequent tasks of creating volumes may fail.
-    # There should be enough disks already zeroed in the cluster, otherwise aggregate create will zero the disks and will take long time
-    data_aggregates:
-      - {aggr_name: aggr01_node01}
-      - {aggr_name: aggr01_node02}
+    # Oracle SVM iSCSI lif addresses
+    ora_iscsi_lif_mgmt:
+      - {name: '{{ svm_name }}_mgmt', address: 172.21.253.220, netmask: 255.255.255.0, vlan_name: ora_mgmt, vlan_id: 3509}
 
-    svm_name: ora_svm
+    ora_iscsi_lifs_node1:
+      - {name: '{{ svm_name }}_lif_1a', address: 172.21.234.221, netmask: 255.255.255.0, vlan_name: ora_iscsi_a, vlan_id: 3490}
+      - {name: '{{ svm_name }}_lif_1b', address: 172.21.235.221, netmask: 255.255.255.0, vlan_name: ora_iscsi_b, vlan_id: 3491}
+    ora_iscsi_lifs_node2:
+      - {name: '{{ svm_name }}_lif_2a', address: 172.21.234.223, netmask: 255.255.255.0, vlan_name: ora_iscsi_a, vlan_id: 3490}
+      - {name: '{{ svm_name }}_lif_2b', address: 172.21.235.223, netmask: 255.255.255.0, vlan_name: ora_iscsi_b, vlan_id: 3491}
 
-    # SVM Management LIF Details
-    svm_mgmt_details:
-      - {address: 172.21.91.100, netmask: 255.255.255.0, home_port: "e0M"}
 
-    # NFS storage parameters when data protocol set to NFS. Volume named after Oracle hosts name identified by mount point as follow for oracle host 1.
-    # Add addtional volumes for addtional hosts and also add the volumes list to host_vars as host_datastores_nfs variable.
-    # u01 - Oracle binary
-    # u02 - Oracle data
-    # u03 - Oracle redo
-    volumes_nfs:
-      - {vol_name: "{{groups.oracle[0]}}_u01", aggr_name: aggr01_node01, lif: 172.21.126.200, size: 50}
-      - {vol_name: "{{groups.oracle[0]}}_u02", aggr_name: aggr01_node01, lif: 172.21.126.200, size: 100}
-      - {vol_name: "{{groups.oracle[0]}}_u03", aggr_name: aggr01_node01, lif: 172.21.126.200, size: 100}
+    #############################################################################################################
+    ###                   Linux env specific config variables                                                 ###
+    #############################################################################################################
 
-    # NFS LIFs IP address and netmask
-    nfs_lifs_details:
-      - address: 172.21.126.200 #for node-1
-        netmask: 255.255.255.0
-      - address: 172.21.126.201 #for node-2
-        netmask: 255.255.255.0
+    # RHEL subscription to enable repo
+    redhat_sub_username: xxxxxxxx
+    redhat_sub_password: "xxxxxxxx"
 
-    client_match: 172.21.126.0/24
 
-    ###########################################
-    ### Linux env specific config variables ###
-    ###########################################
-
-    mount_points:
-      - /u01
-      - /u02
-      - /u03
-
-    # Up to 75% of node memory size divided by 2mb. Consider how many databases to be hosted on the node and how much ram to be allocated to each DB. 
-    # Leave it black if hugepage is not configured on the host.
-    hugepages_nr: 3072
-
-    redhat_sub_username: username
-    redhat_sub_password: password
-
-    ####################################################
-    ### DB env specific install and config variables ###
-    ####################################################
+    #############################################################################################################
+    ###                   Oracle DB env specific config variables                                             ###
+    #############################################################################################################
 
     # Database domain name
-    db_domain: yourdomain.com
+    db_domain: solutions.netapp.com
 
     # Set initial password for all required Oracle passwords. Change them after installation.
-    initial_pwd_all: pw123
+    initial_pwd_all: xxxxxxxx
 
-Host_vars
+
+Host Variables - host_name.yml
+------------------------------
+    # User configurable Oracle host specific parameters
+
+    # Database SID. By default, a container DB is created with 3 PDBs within the CDB
+    oracle_sid: NTAP1
+
+    # CDB is created with SGA at 75% of memory_limit, MB. Consider how many databases to be hosted on the node and
+    # how much ram to be allocated to each DB. The grand total of SGA should not exceed 75% available RAM on node.
+    memory_limit: 8192
+
+Execution 
 ---------
-    ansible_host: 10.10.10.10
-
-    # Oracle db log mode: true or false
-    log_archive_mode: true
-
-    # Number of pluggable database per container instance identified by sid
-    oracle_sid: cdb2
-    pdb_num: 3
-    pdb_name: "{{ oracle_sid }}_pdb"
-
-    # CDB listener port, use different listener port for additional CDB on same host
-    listener_port: 1523
-
-    # CDB is created with SGA at 75% of memory_limit, MB. Consider how many databases to be hosted on the node and how much ram to be allocated to each DB. The grand total SGA should not exceed 75% available RAM on node.
-    memory_limit: 5464
-
-    # Set "em_configuration: DBEXPRESS" to install enterprise manager express and choose a unique port from 5500 to 5599 for each sid on the host.
-    # Leave them black if em express is not installed.
-    em_configuration: DBEXPRESS
-    em_express_port: 5501
-
-    host_datastores_nfs:
-      - {vol_name: "{{groups.oracle[0]}}_u01", aggr_name: aggr01_node01, lif: 172.21.126.200, size: 25}
-      - {vol_name: "{{groups.oracle[0]}}_u02", aggr_name: aggr01_node01, lif: 172.21.126.200, size: 100}
-      - {vol_name: "{{groups.oracle[0]}}_u03", aggr_name: aggr01_node01, lif: 172.21.126.200, size: 100}
-
-Tags Info
----------
-
-
+    Run one consolidated playbook or step by step that breaks out into sub playooks that execute Linux, ONTAP, and Oracle task blocks.
+    
+    Consolidated one playbook:
+    ansible-playbook -i hosts 0-all_playbook.yml -u admin -e @vars/vars.yml
+    
+    Or Step by step as outlined below:
+    
+    1. Ansible requirements:
+    ansible-playbook -i hosts 1-ansible_requirements.yml -u admin -e @vars/vars.yml
+    
+    2. Linux configuration:
+    ansible-playbook -i hosts 2-linux_config.yml -u admin -e @vars/vars.yml
+    
+    3. ONTAP configuration:
+    ansible-playbook -i hosts 3-ontap_config.yml -u admin -e @vars/vars.yml
+    
+    4. Oracle configuration:
+    ansible-playbook -i hosts 4-oracle_config.yml -u admin -e @vars/vars.yml
+    
+    5. If necessary, reverse the creation of entire environment:
+    ansible-playbook -i hosts 5-destroy.yml -u admin -e @vars/vars.yml
+    
 Author Information
 ------------------
 
