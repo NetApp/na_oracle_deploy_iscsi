@@ -1,7 +1,7 @@
 na_oracle_deploy_iscsi
 ======================
 
-This Ansible based automation toolkit simplifies and automates Oracle database deployment on NetApp ONTAP with iSCSI protocol. Please refer to relevant ONTAP specific platform Technical Report (TR) for the solution details.
+This Ansible based automation toolkit simplifies and automates Oracle database deployment on NetApp ONTAP with iSCSI protocol. Please refer to relevant ONTAP specific platform Technical Report (TR) or Video for the solution details.
 
 
 License
