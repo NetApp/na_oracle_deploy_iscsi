@@ -1,7 +1,7 @@
 na_oracle_deploy_iscsi
 ======================
 
-This Ansible based automation toolkit implifies and automates Oracle database deployment on NetApp ASA with iSCSI protocol. Please refer to TR - Simplified and Automated Oracle Deployment on NetApp ASA with iSCSI for the solution details.
+This Ansible based automation toolkit simplifies and automates Oracle database deployment on NetApp ONTAP with iSCSI protocol. Please refer to relevant ONTAP specific platform Technical Report (TR) for the solution details.
 
 
 License
@@ -29,7 +29,7 @@ Requirements
 Global Variables - vars.yml
 ---------------------------
 
-For detailed instructions for running the playbook refer to NetAppDocs:
+For detailed instructions for running the playbook refer to specific solution Technical Report or TR.
 
     #############################################################################################################
     ######                 Oracle 19c deployment user configuration variables                              ######
@@ -41,7 +41,7 @@ For detailed instructions for running the playbook refer to NetAppDocs:
     ######                 Ontap env specific config variables                                             ######
     #############################################################################################################
 
-    # Define the ONTAP platform: on-prem, aws_fsx, aws_cvo, etc.
+    # Define the ONTAP platform: on-prem, aws_fsx, aws_cvo, etc. (only input parameters that apply to your particular ONTAP platform, following is an example for on-prem ONTAP platform)
     ontap_platform: on-prem
 
     # ONTAP credentials
