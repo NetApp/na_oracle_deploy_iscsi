@@ -16,5 +16,6 @@
         state: stopped
         enabled: no
       become: true
+      ignore_errors: yes
       tags:
         - disable_firewall

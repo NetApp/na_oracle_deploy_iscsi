@@ -31,3 +31,5 @@
         type: collection
         name: netapp.ontap
 
+  tags:
+    - ansible_requirements

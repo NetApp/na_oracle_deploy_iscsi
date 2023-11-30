@@ -8,12 +8,12 @@
 ######                 Ontap env specific config variables                                             ######
 #############################################################################################################
 
-# Define the ONTAP platform: on-prem, aws_fsx, aws_cvo, etc.
-ontap_platform: on-prem
+# Define the supported ONTAP platform: on-prem, aws-fsx.
+ontap_platform: aws-fsx
 
 # ONTAP credentials
-username: "xxxxxxxx"
-password: "xxxxxxxx"
+username: fsxadmin
+password: "REMOVED_SECRET"
 
 
 ###### on-prem platform specific user defined variables ######
@@ -35,8 +35,8 @@ ora_iscsi_lifs_node2:
 #############################################################################################################
 
 # RHEL subscription to enable repo
-redhat_sub_username: xxxxxxxx	       	
-redhat_sub_password: "xxxxxxxx"
+redhat_sub_username: "acao@netapp.com"	       	
+redhat_sub_password: "REMOVED_SECRET4"
 
 
 #############################################################################################################
@@ -47,4 +47,4 @@ redhat_sub_password: "xxxxxxxx"
 db_domain: solutions.netapp.com
 
 # Set initial password for all required Oracle passwords. Change them after installation.
-initial_pwd_all: xxxxxxxx
+initial_pwd_all: "REMOVED_SECRET"

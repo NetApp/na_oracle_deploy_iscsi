@@ -18,7 +18,7 @@ java_version: java-1.8.0-openjdk.x86_64
 vendor_id: 3600a0980
 
 # Add swap to DB server when no swap is detected - number of blocks based on swap size divided by 128m, max 128
-swap_blocks: 88
+swap_blocks: 128
 
 # Oracle binary installed in mount point /u01
 # Oracle storage based on storage type: ASM  [ oracle_base: /u01/app/oracle, data: dg +DATA,         logs: dg +LOGS ]; 

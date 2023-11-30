@@ -26,3 +26,23 @@
         - on-prem_ora_map_bilog
         - on-prem_ora_map_data
         - on-prem_ontap_config
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Setup of ONTAP for Oracle for platform: aws-fsx
+# Specific setup tasks breakout at main.yml by platform
+# ----------------------------------------------------------------------------------------------------------------------
+    - name: ONTAP setup for aws-fsx platform
+      include_tasks: aws-fsx_ontap_config.yml
+      when: ontap_platform == 'aws-fsx'
+      tags:
+        - aws-fsx_set_fact
+        - aws-fsx_ora_vols_bilog
+        - aws-fsx_ora_vols_data1
+        - aws-fsx_ora_vols_data2
+        - aws-fsx_ora_luns_bilog
+        - aws-fsx_ora_luns_data1
+        - aws-fsx_ora_luns_data2
+        - aws-fsx_ora_igroup
+        - aws-fsx_ora_map_bilog
+        - aws-fsx_ora_map_data
+

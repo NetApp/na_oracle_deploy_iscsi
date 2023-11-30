@@ -11,6 +11,7 @@
   tags:
     - set_host_facts
     - on-prem_ora_igroup
+    - aws-fsx_ora_igroup
 
 - name: ONTAP Setup and Storage Config for Oracle
   collections:
