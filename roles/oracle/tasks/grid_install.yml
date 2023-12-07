@@ -73,6 +73,14 @@
       tags:
         - ora_data_lun_init
 
+    - name: Create udev rule file for Oracle devices
+      ansible.builtin.template:
+        src: "99-oracle-asmdevices.rules"
+        dest: "/etc/udev/rules.d/99-oracle-asmdevices.rules"
+      become: true
+      tags:
+        - ora_data_lun_rules
+
     - name: Install cvuqdisk-1.0.10-1.rpm
       ansible.builtin.yum:
         name: "{{ grid_home }}/cv/rpm/cvuqdisk-1.0.10-1.rpm"
@@ -207,7 +215,7 @@
 
     - name: Execute configuration tool to complete grid installation
       when: ora_version == "19c"
-      command: "{{ grid_install_folder }}/gridSetup.sh -executeConfigTools -responseFile {{ installer_dir }}/gridsetup.rsp -silent"
+      command: "{{ grid_install_folder }}/gridSetup.sh -executeConfigTools -responseFile {{ installer_dir }}/gridsetup.{{ ora_version }}.rsp -silent"
       become: true
       become_user: '{{ oracle_user }}'
       tags:

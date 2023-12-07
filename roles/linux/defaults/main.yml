@@ -11,10 +11,15 @@ hugepages_nr:
 
 iscsi_replacement_timeout: 5
 
-# Required if NetApp SnapCenter is to be deployed to protect database
-java_version: java-1.8.0-openjdk.x86_64
+# Required kernel packages
+ora_kernel_pkgs:
+  - java-1.8.0-openjdk.x86_64
+  - policycoreutils-python-utils
+  - iscsi-initiator-utils
+  - sg3_utils
+  - device-mapper-multipath
 
-# AWS NetApp vendor ID
+# NetApp vendor ID
 vendor_id: 3600a0980
 
 # Add swap to DB server when no swap is detected - number of blocks based on swap size divided by 128m, max 128

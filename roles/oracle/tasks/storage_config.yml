@@ -5,6 +5,14 @@
 - block:
     - name: Discover iSCSI target
       command: "iscsiadm iscsiadm --mode discovery --op update --type sendtargets --portal {{ ora_iscsi_lifs_node1[0].address }}"
+      when: ontap_platform == 'on-prem'
+      become: true
+      tags:
+        - iscsi_config
+
+    - name: Discover iSCSI target
+      command: "iscsiadm iscsiadm --mode discovery --op update --type sendtargets --portal {{ fsx_iscsi_ips[0] }}"
+      when: ontap_platform == 'aws-fsx'
       become: true
       tags:
         - iscsi_config
@@ -115,17 +123,27 @@
       become: true
       tags:
         - ora_bin_config
+
+    - name: Retrieve UUID for the binary lun
+      ansible.builtin.shell: "sudo blkid /dev/mapper/{{ inventory_hostname }}_biny_01p1 | cut -d' ' -f2"
+      become: true
+      register: uuid
+      tags:
+        - ora_bin_config
+
+    - set_fact:
+        bin_uuid: "{{ uuid.stdout | regex_search('UUID=.*', ignorecase=True) }}"
+      tags:
+        - ora_bin_config
  
     - name: Mount Oracle binary directory
       ansible.builtin.mount:
         path: '{{ mount_point_biny }}'
-        src: "/dev/mapper/{{ item.lun_name }}p1"
+        src: "{{ hostvars[inventory_hostname].bin_uuid }}"
         fstype: xfs
         state: mounted
+        opts: defaults,nofail
       become: true
-      with_items:
-        - '{{ biny_lun_name_hex }}'
-      when: "inventory_hostname in item.lun_name"
       tags:
         - ora_bin_config
 

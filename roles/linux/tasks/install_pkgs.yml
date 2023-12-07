@@ -1,24 +1,16 @@
 ---
 # Install additional required software
 - block:
-    - name: Install OpenJDK 1.8
+    - name: Install required kernel packages
       yum:
-        name: '{{ java_version }}'
-        state: present
-      become: true
-      tags:
-        - install_jdk-1.8
- 
-    - name: Install iSCSI utils
-      ansible.builtin.dnf:
-        name:
-          - iscsi-initiator-utils
-          - sg3_utils
+        name: '{{ item }}'
         state: latest
       become: true
+      with_items:
+        - '{{ ora_kernel_pkgs }}'
       tags:
-        - install_iscsi_utils
-
+        - install_kernel_pkgs
+ 
     - name: Update iSCSI replacement timeout parameter
       ansible.builtin.lineinfile:
         path: '/etc/iscsi/iscsid.conf'
@@ -37,14 +29,6 @@
       become: true
       tags:
         - start_iscsi
-
-    - name: Install device-mapper-multipath
-      yum:
-        name: device-mapper-multipath
-        state: present
-      become: true
-      tags:
-        - iscsi_multipath
 
     - name: Confgure iscsi multipath setting
       template:
@@ -78,5 +62,6 @@
       become: true
       tags:
         - install_netapp_utl
+
   tags:
     - inst_pkgs

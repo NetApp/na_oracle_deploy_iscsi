@@ -1,0 +1,205 @@
+---
+- block:
+    - name: Unmap binary, logs luns to respective initiators groups for Oracle hosts
+      na_ontap_lun_map:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name[0] }}'
+        initiator_group_name: '{{ item.0 }}'
+        path: "/vol/{{ item.0 }}_{{ item.1.vol_name }}/{{ item.0}}_{{ item.1.lun_name }}"
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_bilog }}'
+      tags:
+        - aws-fsx_ora_unmap_bilog
+
+    - name: Unmap Oracle data1 luns to respective initiators groups for Oracle hosts
+      na_ontap_lun_map:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name[0] }}'
+        initiator_group_name: '{{ item.0 }}'
+        path: "/vol/{{ item.0 }}_{{ item.1.vol_name }}/{{ item.0}}_{{ item.1.lun_name }}"
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data1 }}'
+      tags:
+        - aws-fsx_ora_unmap_data
+
+    - name: Unmap Oracle data2 luns to respective initiators groups for Oracle hosts
+      na_ontap_lun_map:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name[0] }}'
+        initiator_group_name: '{{ item.0 }}'
+        path: "/vol/{{ item.0 }}_{{ item.1.vol_name }}/{{ item.0}}_{{ item.1.lun_name }}"
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data2 }}'
+      tags:
+        - aws-fsx_ora_unmap_data
+
+    - name: Delete the luns in Oracle binary and logs volumes
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name[0] }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: true
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_bilog }}'
+      tags:
+        - aws-fsx_ora_luns_delete
+
+    - name: Delete the luns in Oracle data volume1
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name[0] }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: false
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data1 }}'
+      tags:
+        - aws-fsx_ora_luns_delete
+
+    - name: Delete the luns in Oracle data volume2
+      na_ontap_lun:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name[0] }}'
+        name: "{{ item.0 }}_{{ item.1.lun_name }}"
+        size: '{{ item.1.lun_size }}'
+        flexvol_name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        ostype: '{{ os_type }}'
+        space_reserve: false
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_luns_data2 }}'
+      tags:
+        - aws-fsx_ora_luns_delete
+ 
+    - name: Delete binary and logs volumes for Oracle servers to be deployed in hosts file
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name[0] }}'
+        name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        aggregate_name: '{{ fsx_data_aggregates[0] }}'
+        size: '{{ item.1.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_vols_bilog }}'
+      tags:
+        - aws-fsx_ora_vols_delete
+
+    - name: Delete data volume1 for all oracle servers to be deployed in hosts file
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name[0] }}'
+        name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        aggregate_name: '{{ fsx_data_aggregates[0] }}'
+        size: '{{ item.1.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_vols_data1 }}'
+      tags:
+        - aws-fsx_ora_vols_delete
+
+    - name: Delete data volume2 for all oracle servers to be deployed in hosts file
+      na_ontap_volume:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name[0] }}'
+        name: "{{ item.0 }}_{{ item.1.vol_name }}"
+        aggregate_name: '{{ fsx_data_aggregates[0] }}'
+        size: '{{ item.1.vol_size }}'
+        is_online: True
+        space_guarantee: none
+        percent_snapshot_space: 0
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_nested:
+        - "{{ groups['oracle'] }}"
+        - '{{ ora_vols_data2 }}'
+      tags:
+        - aws-fsx_ora_vols_delete
+
+    - name: Delete the Oracle initiators groups
+      na_ontap_igroup:
+        hostname: '{{ inventory_hostname }}'
+        username: '{{ username }}'
+        password: '{{ password }}'
+        state: absent
+        vserver: '{{ fsx_svm_name[0] }}'
+        initiator: '{{ item.1 }}'
+        ostype: '{{ os_type }}'
+        initiator_group_type: '{{ data_protocol }}'
+        name: '{{ item.0 }}'
+        use_rest: auto
+        https: true
+        validate_certs: false
+      with_together:
+        - "{{ groups['oracle'] }}"
+        - '{{ host_iqns }}'
+      tags:
+        - aws-fsx_ora_igroup_del
+

@@ -14,7 +14,7 @@
         name: ontap 
         tasks_from: on-prem_set_fact.yml
   tags:
-    - set_ontap_facts
+    - on-prem_set_fact
     - ora_host_lun_hex
     - ora_multipath_conf
     - ora_bin_config
@@ -38,6 +38,7 @@
         tasks_from: aws-fsx_set_fact.yml
   tags:
     - aws-fsx_set_fact
+    - iscsi_config
     - ora_host_lun_hex
     - ora_multipath_conf
     - ora_bin_config

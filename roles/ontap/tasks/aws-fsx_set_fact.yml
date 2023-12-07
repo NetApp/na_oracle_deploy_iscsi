@@ -14,6 +14,7 @@
           - storage/aggregates
           - storage/luns
           - svm/svms
+          - network/ip/interfaces
       register: results
 
 #    - debug:
@@ -30,6 +31,12 @@
 
     - debug:
         msg: '{{ fsx_svm_name }}'
+
+    - set_fact:
+        fsx_iscsi_ips: "{{ results | json_query ('ontap_info.network_ip_interfaces.records[?contains(name, `iscsi`)].ip.address') }}"
+      delegate_facts: true
+      delegate_to: '{{ item }}'
+      loop: "{{ groups['oracle'] }}"
 
     - set_fact:
         host_iqns: "{{ groups['oracle'] | map('extract', hostvars, 'ansible_iscsi_iqn') | list }}"
@@ -54,6 +61,15 @@
 
     - set_fact:
         logs_lun_name: "{{ results | json_query ('ontap_info.storage_luns.records[?contains(name, `logs`)].location.logical_unit') }}"
+
+    - debug:
+        msg: 
+          - '{{ biny_lun_hex }}'
+          - '{{ data_lun_hex }}'
+          - '{{ logs_lun_hex }}'
+          - '{{ biny_lun_name }}'
+          - '{{ data_lun_name }}'
+          - '{{ logs_lun_name }}'
 
     - set_fact:
         biny_lun_name_hex: "{{ dict(biny_lun_name | zip(biny_lun_hex)) | dict2items(key_name='lun_name', value_name='hex') }}"

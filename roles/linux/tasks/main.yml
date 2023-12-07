@@ -91,11 +91,10 @@
 # ----------------------------------------------------------------------------------------------------------------------
 # Install additonal pkges such as jdk 1.8 as required by apps such as SnapCenter
 # ----------------------------------------------------------------------------------------------------------------------
-    - name:  Install additional required packages 
+    - name:  Install additional required packages and configure iSCSI 
       include_tasks: install_pkgs.yml
       tags:
-        - install_jdk-1.8
-        - install_iscsi_utils
+        - install_kernel_pkgs
         - update_iscsi_timeout
         - start_iscsi
         - iscsi_multipath

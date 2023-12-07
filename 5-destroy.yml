@@ -14,7 +14,7 @@
   tags:
     - ora_remove
 
-# Set ONTAP facts for volumes/luns
+# Set ONTAP facts for on-prem volumes/luns
 - name: Delete all database volumes
   collections:
     - netapp.ontap
@@ -25,12 +25,14 @@
     - roles/ontap/defaults/main.yml
   tasks:
     - name: Call set fact tasks block
+      when: ontap_platform == 'on-prem'
       include_role:
         name: ontap
         tasks_from: on-prem_set_fact.yml
   tags:
-    - ontap_delete
+    - ontap_on-prem_delete
 
+# Set ONTAP facts for aws-fsx volumes/luns
 - name: Delete all database volumes
   collections:
     - netapp.ontap
@@ -40,9 +42,45 @@
   vars_files:
     - roles/ontap/defaults/main.yml
   tasks:
+    - name: Call set fact tasks block
+      when: ontap_platform == 'aws-fsx'
+      include_role:
+        name: ontap
+        tasks_from: aws-fsx_set_fact.yml
+  tags:
+    - ontap_aws-fsx_delete
+
+- name: Delete all on-prem database volumes
+  collections:
+    - netapp.ontap
+  connection: local
+  hosts: ontap
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml
+  tasks:
     - name: Call delete DB volumes tasks block
+      when: ontap_platform == 'on-prem'
       include_role:
         name: ontap 
         tasks_from: on-prem_purge.yml
   tags:
-    - ontap_delete
+    - ontap_on-prem_delete
+
+- name: Delete all aws-fsx database volumes
+  collections:
+    - netapp.ontap
+  connection: local
+  hosts: ontap
+  gather_facts: False
+  vars_files:
+    - roles/ontap/defaults/main.yml
+  tasks:
+    - name: Call delete DB volumes tasks block
+      when: ontap_platform == 'aws-fsx'
+      include_role:
+        name: ontap
+        tasks_from: aws-fsx_purge.yml
+  tags:
+    - ontap_aws-fsx_delete
+

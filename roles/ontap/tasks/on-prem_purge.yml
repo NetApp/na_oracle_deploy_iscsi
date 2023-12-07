@@ -16,7 +16,7 @@
         - "{{ groups['oracle'] }}"
         - '{{ ora_luns_bilog }}'
       tags:
-        - on-prem_ora_map_bilog
+        - on-prem_ora_unmap_bilog
 
     - name: Unmap Oracle data1 luns to respective initiators groups for Oracle hosts
       na_ontap_lun_map:
@@ -34,7 +34,7 @@
         - "{{ groups['oracle'] }}"
         - '{{ ora_luns_data1 }}'
       tags:
-        - on-prem_ora_map_data
+        - on-prem_ora_unmap_data
 
     - name: Unmap Oracle data2 luns to respective initiators groups for Oracle hosts
       na_ontap_lun_map:
@@ -52,7 +52,7 @@
         - "{{ groups['oracle'] }}"
         - '{{ ora_luns_data2 }}'
       tags:
-        - on-prem_ora_map_data
+        - on-prem_ora_unmap_data
  
     - name: Delete the luns in Oracle binary and logs volumes on node1
       na_ontap_lun:
@@ -74,7 +74,7 @@
         - '{{ ora_luns_bilog }}'
       when: odd_dbsvr != None
       tags:
-        - on-prem_ora_luns_odd
+        - on-prem_ora_luns_del
 
     - name: Delete the luns in Oracle binary and logs volumes on node2
       na_ontap_lun:
@@ -96,7 +96,7 @@
         - '{{ ora_luns_bilog }}'
       when: evn_dbsvr != None
       tags:
-        - on-prem_ora_luns_evn
+        - on-prem_ora_luns_del
 
     - name: Delete the luns in Oracle data volumes on node1
       na_ontap_lun:
@@ -117,7 +117,7 @@
         - "{{ groups['oracle'] }}"
         - '{{ ora_luns_data1 }}'
       tags:
-        - on-prem_ora_luns_data1
+        - on-prem_ora_luns_del
 
     - name: Delete the luns in Oracle data volumes on node2
       na_ontap_lun:
@@ -138,7 +138,7 @@
         - "{{ groups['oracle'] }}"
         - '{{ ora_luns_data2 }}'
       tags:
-        - on-prem_ora_luns_data2
+        - on-prem_ora_luns_del
 
     - name: Delete binary and logs volumes on node1 for odd indexed server in hosts file
       na_ontap_volume:
@@ -161,7 +161,7 @@
         - '{{ ora_vols_bilog }}'
       when: odd_dbsvr != None
       tags:
-        - on-prem_ora_vols_odd
+        - on-prem_ora_vols_del
 
     - name: Delete binary and logs volumes on node2 for even indexed server in hosts file
       na_ontap_volume:
@@ -184,7 +184,7 @@
         - '{{ ora_vols_bilog }}'
       when: evn_dbsvr != None
       tags:
-        - on-prem_ora_vols_evn
+        - on-prem_ora_vols_del
 
     - name: Delete data volumes for all oracle servers in hosts file on node1
       na_ontap_volume:
@@ -206,7 +206,7 @@
         - "{{ groups['oracle'] }}"
         - '{{ ora_vols_data1 }}'
       tags:
-        - on-prem_ora_vols_data1
+        - on-prem_ora_vols_del
 
     - name: Delete data volumes for all oracle servers in hosts file on node2
       na_ontap_volume:
@@ -228,7 +228,7 @@
         - "{{ groups['oracle'] }}"
         - '{{ ora_vols_data2 }}'
       tags:
-        - on-prem_ora_vols_data2
+        - on-prem_ora_vols_del
 
     - name: Delete lif for Oracle SVM management
       na_ontap_interface:
@@ -254,7 +254,7 @@
       with_items:
       - '{{ ora_iscsi_lif_mgmt }}'
       tags:
-        - on-prem_svm_mgmt_lif
+        - on-prem_svm_mgmt_lif_del
 
     - name: Delete lifs on ONTAP cluster node1 for iSCSI data access
       na_ontap_interface:
@@ -280,7 +280,7 @@
       with_items:
         - '{{ ora_iscsi_lifs_node1 }}'
       tags:
-        - on-prem_svm_data_lif1
+        - on-prem_svm_data_lif_del
 
     - name: Delete lifs on ONTAP cluster node2 for iSCSI data access
       na_ontap_interface:
@@ -306,7 +306,7 @@
       with_items:
         - '{{ ora_iscsi_lifs_node2 }}'
       tags:
-        - on-prem_svm_data_lif2
+        - on-prem_svm_data_lif_del
 
     - name: Delete the Oracle initiators groups
       na_ontap_igroup:
@@ -326,7 +326,7 @@
         - "{{ groups['oracle'] }}"
         - '{{ host_iqns }}'
       tags:
-        - on-prem_ora_igroup
+        - on-prem_ora_igroup_del
 
     - name: Delete Oracle data SVM with iSCSI
       na_ontap_svm:
@@ -343,7 +343,7 @@
         https: true
         validate_certs: false
       tags:
-        - on-prem_config_svm
+        - on-prem_config_svm_del
 
 
 

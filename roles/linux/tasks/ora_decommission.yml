@@ -21,21 +21,36 @@
       tags:
         - stop_crs_has
 
-    - name: Unmount Oracle binary directory
+    - name: Retrieve UUID for the binary lun
+      ansible.builtin.shell: "sudo blkid /dev/mapper/{{ inventory_hostname }}_biny_01p1 | cut -d' ' -f2"
+      become: true
+      register: uuid
+      tags:
+        - umount_ora_bin
+
+    - set_fact:
+        bin_uuid: "{{ uuid.stdout | regex_search('UUID=.*', ignorecase=True) }}"
+      tags:
+        - umount_ora_bin
+
+    - name: Umount Oracle binary directory
+      ansible.builtin.mount:
+        path: '{{ mount_point_biny }}'
+        src: "{{ hostvars[inventory_hostname].bin_uuid }}"
+        fstype: xfs
+        state: absent
+        opts: defaults,nofail
+      become: true
+      ignore_errors: yes
+      tags:
+        - umount_ora_bin
+
+    - name: Unmount Oracle binary directory with -lf in case of umount failure
       command: "umount -lf /u01"
       become: true
       ignore_errors: yes
       tags:
-        - umount_bin
-
-    - name: Remove mount point in /etc/fstab
-      ansible.builtin.lineinfile:
-        path: /etc/fstab
-        line: "/dev/mapper/{{ inventory_hostname }}_biny_01p1 /u01 xfs defaults 0 0"
-        state: absent
-      become: true
-      tags:
-        - remove_mount
+        - umount_ora_bin
 
     - name: Stop iSCSI, multipath service
       ansible.builtin.service:

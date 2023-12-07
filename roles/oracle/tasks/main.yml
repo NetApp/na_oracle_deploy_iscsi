@@ -24,6 +24,7 @@
         - ora_unpack_grid_archive
         - ora_root_setup
         - ora_data_lun_init
+        - ora_data_lun_rules
         - ora_cvuqdisk
         - ora_unset_root_setup
         - ora_update_grid_opatch
