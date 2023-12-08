@@ -117,7 +117,7 @@
       tags:
         - aws-fsx_ora_luns_delete
  
-    - name: Delete binary and logs volumes for Oracle servers to be deployed in hosts file
+    - name: Delete binary and logs volumes for Oracle servers deployed in hosts file
       na_ontap_volume:
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'
@@ -139,7 +139,7 @@
       tags:
         - aws-fsx_ora_vols_delete
 
-    - name: Delete data volume1 for all oracle servers to be deployed in hosts file
+    - name: Delete data volume1 for all oracle servers deployed in hosts file
       na_ontap_volume:
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'
@@ -161,7 +161,7 @@
       tags:
         - aws-fsx_ora_vols_delete
 
-    - name: Delete data volume2 for all oracle servers to be deployed in hosts file
+    - name: Delete data volume2 for all oracle servers deployed in hosts file
       na_ontap_volume:
         hostname: '{{ inventory_hostname }}'
         username: '{{ username }}'
