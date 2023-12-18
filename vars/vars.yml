@@ -9,10 +9,10 @@
 #############################################################################################################
 
 # Define the supported ONTAP platform: on-prem, aws-fsx.
-ontap_platform: aws-fsx
+ontap_platform: on-prem
 
 # ONTAP credentials
-username: fsxadmin
+username: admin
 password: "REMOVED_SECRET"
 
 

@@ -1,13 +1,10 @@
 #ONTAP Host
 [ontap]
-#172.16.9.32
-172.30.15.10
+172.16.9.32
 
 #Oracle hosts
 [oracle]
-#ora_01 ansible_host=10.61.180.21 ansible_ssh_private_key_file=ora_01.pem  
-#ora_02 ansible_host=10.61.180.23 ansible_ssh_private_key_file=ora_02.pem
-#ora_03 ansible_host=10.61.180.24 ansible_ssh_private_key_file=ora_03.pem
-#ora_04 ansible_host=10.61.180.29 ansible_ssh_private_key_file=ora_04.pem
-ora_01 ansible_host=172.30.15.102 ansible_ssh_private_key_file=ora_01.pem
-ora_02 ansible_host=172.30.15.7 ansible_ssh_private_key_file=ora_02.pem
+ora_01 ansible_host=10.61.180.21 ansible_ssh_private_key_file=ora_01.pem
+ora_02 ansible_host=10.61.180.23 ansible_ssh_private_key_file=ora_02.pem
+ora_03 ansible_host=10.61.180.24 ansible_ssh_private_key_file=ora_03.pem
+ora_04 ansible_host=10.61.180.29 ansible_ssh_private_key_file=ora_04.pem
