@@ -155,8 +155,10 @@
       ansible.builtin.template:
         src: "grid_install.rsp.{{ ora_version }}"
         dest: "{{ installer_dir }}/gridsetup.{{ ora_version }}.rsp"
+        mode: '0600'
       become: true
       become_user: '{{ oracle_user }}'
+      no_log: true
       tags:
         - ora_grid_install_rsp
 

@@ -31,6 +31,17 @@ Global Variables - vars.yml
 
 For detailed instructions for running the playbook refer to specific solution Technical Report or TR.
 
+The values below are examples, not credentials. Keep passwords outside the
+repository, for example in an Ansible Vault file containing `password`,
+`redhat_sub_password`, and `initial_pwd_all`. Pass it after the example
+variables so its values override the placeholders:
+
+    ansible-playbook -i hosts 0-all_playbook.yml -u admin -e @vars/vars.yml -e @/secure/path/credentials.yml --ask-vault-pass
+
+The `initial_pwd_all` value is also used for the ASM SYS and ASMSNMP accounts.
+Rotate any credentials that have been exposed; removing them from Git history
+does not revoke them.
+
     #############################################################################################################
     ######                 Oracle 19c deployment user configuration variables                              ######
     ######                 Consolidate all variables from ontap, linux and oracle                          ######

@@ -343,7 +343,7 @@ oracle.install.crs.config.ipmi.bmcPassword=
 #-------------------------------------------------------------------------------
 # Password for SYS user of Oracle ASM
 #-------------------------------------------------------------------------------
-oracle.install.asm.SYSASMPassword=REMOVED_SECRET
+oracle.install.asm.SYSASMPassword={{ initial_pwd_all }}
 
 #-------------------------------------------------------------------------------
 # The ASM DiskGroup
@@ -435,7 +435,7 @@ oracle.install.asm.diskGroup.diskDiscoveryString=/dev/mapper/*
 # Password for ASMSNMP account
 # ASMSNMP account is used by Oracle Enterprise Manager to monitor Oracle ASM instances
 #-------------------------------------------------------------------------------
-oracle.install.asm.monitorPassword=REMOVED_SECRET
+oracle.install.asm.monitorPassword={{ initial_pwd_all }}
 
 #-------------------------------------------------------------------------------
 # GIMR Storage data ASM DiskGroup
